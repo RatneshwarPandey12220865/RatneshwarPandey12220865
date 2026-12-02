@@ -46,6 +46,13 @@
 
 | Project | What it does | Built with |
 |---|---|---|
+| [AISupplyChainDisruptionAgent](https://github.com/RatneshwarPandey12220865/AISupplyChainDisruptionAgent) | Event-driven multi-agent system: detects supply-chain disruptions, quantifies loss with Monte Carlo simulation, auto-executes low-risk plans or halts for human approval | LangGraph, DeepSeek, FastAPI, Redis Streams, TimescaleDB, Next.js |
+| [deepflow](https://github.com/RatneshwarPandey12220865/deepflow) | AI-native workflow builder: drag-and-drop canvas with LLM, agent and RAG nodes, human approval and a natural-language copilot | Next.js, React Flow, Express, Prisma, BullMQ, pgvector |
+| [ai-codebase-migration-agent](https://github.com/RatneshwarPandey12220865/ai-codebase-migration-agent) | Migrates codebases layer by layer (Python 2 to 3, CommonJS to ESM) with a self-healing loop, Docker sandboxes and one stacked PR per step | LangGraph, Tree-Sitter, DeepSeek, Docker |
+| [ai-clinical-operations-coordinator](https://github.com/RatneshwarPandey12220865/ai-clinical-operations-coordinator) | Non-diagnostic clinical-ops assistant: RBAC, PHI de-identification before any LLM call, RAG and a human approval queue; FHIR/HL7 integration | FastAPI, Hugging Face NER, RAG, Alembic |
+| [AI-powered-Quality-Management-System](https://github.com/RatneshwarPandey12220865/AI-powered-Quality-Management-System) | Manufacturing QMS covering batches, inspections, defects and CAPA, plus LLM root-cause analysis and ML anomaly detection | Spring Boot, React, PostgreSQL, Kafka, Python |
+| [Food-delivery-logistics-platform](https://github.com/RatneshwarPandey12220865/Food-delivery-logistics-platform) | Delivery platform with a real order state machine, Redis GEO courier dispatch and live GPS over WebSockets | NestJS, Next.js, Postgres, Redis, RabbitMQ |
+| [Feature-Flag-System](https://github.com/RatneshwarPandey12220865/Feature-Flag-System) | Feature-flag service for toggling functionality safely without redeploying | TypeScript, Node.js |
 | [GSTautomation](https://github.com/RatneshwarPandey12220865/GSTautomation) | Looks up GSTIN details on India's GST portal, solving the CAPTCHA with multi-engine OCR and a Whisper audio fallback; crash-safe batch Excel lookups | Python, Playwright, Streamlit, ddddocr, Whisper |
 | [PrepSaaS](https://github.com/RatneshwarPandey12220865/PrepSaaS) | Placement prep: aptitude, coding and HR practice rounds, Gemini resume analysis, progress tracking | React, Express, MongoDB, Gemini |
 | [SlotSwapper](https://github.com/RatneshwarPandey12220865/SlotSwapper) | Peer-to-peer time-slot swapping marketplace that updates both calendars on accept | React, Zustand, Node/Express, JWT |
