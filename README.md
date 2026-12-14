@@ -23,17 +23,28 @@
 <a name="projects"></a>
 <img src="section-projects.svg" width="100%" alt="Projects"/>
 
+> [!TIP]
+> **Just shipped: [Encore](https://github.com/RatneshwarPandey12220865/encore-ticket-booking)**, a test-driven ticket booking system (FastAPI + PostgreSQL + React 19). 30 simultaneous requests for 5 seats produce exactly 5 bookings, and 134 backend tests hold it at 100% coverage on PostgreSQL.
+
+<p>
+  <a href="https://github.com/RatneshwarPandey12220865/encore-ticket-booking"><img src="card-encore.svg" width="49%" alt="Encore: ticket booking that can't oversell (new)"/></a>
+  <a href="https://github.com/RatneshwarPandey12220865/AISupplyChainDisruptionAgent"><img src="card-supplychain.svg" width="49%" alt="AI Supply Chain Disruption Agent"/></a>
+</p>
+<p>
+  <a href="https://github.com/RatneshwarPandey12220865/ai-codebase-migration-agent"><img src="card-migration.svg" width="49%" alt="AI Codebase Migration Agent"/></a>
+  <a href="https://github.com/RatneshwarPandey12220865/ai-clinical-operations-coordinator"><img src="card-clinical.svg" width="49%" alt="AI Clinical Operations Coordinator"/></a>
+</p>
+<p>
+  <a href="https://github.com/RatneshwarPandey12220865/DocuMind-RAG-Project"><img src="card-documind.svg" width="49%" alt="DocuMind RAG"/></a>
+  <a href="https://github.com/RatneshwarPandey12220865/deepflow"><img src="card-deepflow.svg" width="49%" alt="DeepFlow AI workflow builder"/></a>
+</p>
 <p>
   <a href="https://github.com/RatneshwarPandey12220865/Government-Gazette-Intelligence-Agent"><img src="card-gazette.svg" width="49%" alt="Government Gazette Intelligence Agent"/></a>
-  <a href="https://github.com/RatneshwarPandey12220865/TaskPilot"><img src="card-taskpilot.svg" width="49%" alt="TaskPilot"/></a>
-</p>
-<p>
   <a href="https://github.com/RatneshwarPandey12220865/Hybrid-SLM-LLM-Router"><img src="card-router.svg" width="49%" alt="Hybrid SLM + LLM Router"/></a>
-  <a href="https://github.com/RatneshwarPandey12220865/DocuMind-RAG-Project"><img src="card-documind.svg" width="49%" alt="DocuMind RAG"/></a>
 </p>
 <p>
+  <a href="https://github.com/RatneshwarPandey12220865/TaskPilot"><img src="card-taskpilot.svg" width="49%" alt="TaskPilot"/></a>
   <a href="https://github.com/RatneshwarPandey12220865/MultiAgentResearchAssistant"><img src="card-research.svg" width="49%" alt="Multi-Agent Research Assistant"/></a>
-  <a href="https://github.com/RatneshwarPandey12220865/ResumeAnalyzer"><img src="card-resume.svg" width="49%" alt="AI Resume Analyzer"/></a>
 </p>
 <p>
   <a href="https://github.com/RatneshwarPandey12220865/EcommercePlatform"><img src="card-ecommerce.svg" width="49%" alt="E-Commerce Platform"/></a>
@@ -41,11 +52,14 @@
 </p>
 
 <details>
-<summary><b>More projects</b>: automation, full-stack apps and QA</summary>
+<summary><b>More projects</b>: AI tools, automation, full-stack apps and QA</summary>
 <br>
 
 | Project | What it does | Built with |
 |---|---|---|
+| [ResumeAnalyzer](https://github.com/RatneshwarPandey12220865/ResumeAnalyzer) | AI career coach: a six-step LangGraph pipeline extracts skills and finds gaps for 8 target roles via RAG | LangGraph, ChromaDB, DeepSeek, FastAPI, React |
+| [AI-powered-Quality-Management-System](https://github.com/RatneshwarPandey12220865/AI-powered-Quality-Management-System) | Manufacturing QMS with CAPA workflow and LLM-backed root-cause analysis plus ML anomaly detection | Spring Boot, React, PostgreSQL, Kafka |
+| [Food-delivery-logistics-platform](https://github.com/RatneshwarPandey12220865/Food-delivery-logistics-platform) | Delivery platform with an order state machine, Redis GEO courier dispatch and live GPS over WebSockets | NestJS, Next.js, PostgreSQL, Redis, RabbitMQ |
 | [GSTautomation](https://github.com/RatneshwarPandey12220865/GSTautomation) | Looks up GSTIN details on India's GST portal, solving the CAPTCHA with multi-engine OCR and a Whisper audio fallback; crash-safe batch Excel lookups | Python, Playwright, Streamlit, ddddocr, Whisper |
 | [PrepSaaS](https://github.com/RatneshwarPandey12220865/PrepSaaS) | Placement prep: aptitude, coding and HR practice rounds, Gemini resume analysis, progress tracking | React, Express, MongoDB, Gemini |
 | [SlotSwapper](https://github.com/RatneshwarPandey12220865/SlotSwapper) | Peer-to-peer time-slot swapping marketplace that updates both calendars on accept | React, Zustand, Node/Express, JWT |
@@ -73,7 +87,7 @@
 
 <a name="recognition"></a>
 <img src="section-recognition.svg" width="100%" alt="Recognition"/>
-<img src="recognition.svg" width="100%" alt="1st place, Infenion Hackathon. 700+ competitive programming problems solved. 2024 certifications: NPTEL Cloud Computing (IIT Kharagpur), Prompt Engineering for LLMs, Supervised ML, Generative AI for Everyone."/>
+<img src="recognition.svg" width="100%" alt="1st place, Infineon Hackathon. 700+ competitive programming problems solved. 2024 certifications: NPTEL Cloud Computing (IIT Kharagpur), Prompt Engineering for LLMs, Supervised ML, Generative AI for Everyone."/>
 
 <br><br>
 
