@@ -24,30 +24,33 @@
 <img src="section-projects.svg" width="100%" alt="Projects"/>
 
 > [!TIP]
-> **Just shipped: [Encore](https://github.com/RatneshwarPandey12220865/encore-ticket-booking)**, a test-driven ticket booking system (FastAPI + PostgreSQL + React 19). 30 simultaneous requests for 5 seats produce exactly 5 bookings, and 134 backend tests hold it at 100% coverage on PostgreSQL.
+> **Just shipped: [Expense & Budget Tracker](https://github.com/RatneshwarPandey12220865/Expense-Budget-Tracker-Automation)**, an Excel workbook where every number is a live formula: a month picker drives KPI cards, budget-vs-actual flags and charts, and new rows categorize themselves. Python turns raw bank and card statements into the workbook, and all 4,700 values Excel calculates match an independent Python check.
 
 <p>
-  <a href="https://github.com/RatneshwarPandey12220865/encore-ticket-booking"><img src="card-encore.svg" width="49%" alt="Encore: ticket booking that can't oversell (new)"/></a>
+  <a href="https://github.com/RatneshwarPandey12220865/Expense-Budget-Tracker-Automation"><img src="card-excel.svg" width="49%" alt="Expense and Budget Tracker: Excel dashboard with Python automation (new)"/></a>
+  <a href="https://github.com/RatneshwarPandey12220865/encore-ticket-booking"><img src="card-encore.svg" width="49%" alt="Encore: ticket booking that can't oversell"/></a>
+</p>
+<p>
   <a href="https://github.com/RatneshwarPandey12220865/AISupplyChainDisruptionAgent"><img src="card-supplychain.svg" width="49%" alt="AI Supply Chain Disruption Agent"/></a>
-</p>
-<p>
   <a href="https://github.com/RatneshwarPandey12220865/ai-codebase-migration-agent"><img src="card-migration.svg" width="49%" alt="AI Codebase Migration Agent"/></a>
+</p>
+<p>
   <a href="https://github.com/RatneshwarPandey12220865/ai-clinical-operations-coordinator"><img src="card-clinical.svg" width="49%" alt="AI Clinical Operations Coordinator"/></a>
-</p>
-<p>
   <a href="https://github.com/RatneshwarPandey12220865/DocuMind-RAG-Project"><img src="card-documind.svg" width="49%" alt="DocuMind RAG"/></a>
+</p>
+<p>
   <a href="https://github.com/RatneshwarPandey12220865/deepflow"><img src="card-deepflow.svg" width="49%" alt="DeepFlow AI workflow builder"/></a>
-</p>
-<p>
   <a href="https://github.com/RatneshwarPandey12220865/Government-Gazette-Intelligence-Agent"><img src="card-gazette.svg" width="49%" alt="Government Gazette Intelligence Agent"/></a>
+</p>
+<p>
   <a href="https://github.com/RatneshwarPandey12220865/Hybrid-SLM-LLM-Router"><img src="card-router.svg" width="49%" alt="Hybrid SLM + LLM Router"/></a>
-</p>
-<p>
   <a href="https://github.com/RatneshwarPandey12220865/TaskPilot"><img src="card-taskpilot.svg" width="49%" alt="TaskPilot"/></a>
-  <a href="https://github.com/RatneshwarPandey12220865/MultiAgentResearchAssistant"><img src="card-research.svg" width="49%" alt="Multi-Agent Research Assistant"/></a>
 </p>
 <p>
+  <a href="https://github.com/RatneshwarPandey12220865/MultiAgentResearchAssistant"><img src="card-research.svg" width="49%" alt="Multi-Agent Research Assistant"/></a>
   <a href="https://github.com/RatneshwarPandey12220865/EcommercePlatform"><img src="card-ecommerce.svg" width="49%" alt="E-Commerce Platform"/></a>
+</p>
+<p>
   <a href="https://github.com/RatneshwarPandey12220865/ProjectManagementWebsite"><img src="card-pm.svg" width="49%" alt="Project Management Platform"/></a>
 </p>
 

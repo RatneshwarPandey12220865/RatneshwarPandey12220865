@@ -128,6 +128,9 @@ def section(name, title, sub):
 
 # ------------------------------------------------------------------ project cards
 PROJECTS = [
+    ("excel", "EXCEL · DASHBOARDS · AUTOMATION", "Expense & Budget Tracker (Excel)",
+     ["Statement CSVs in, formula-driven Excel dashboard out:", "KPI cards, budget flags, charts, self-categorizing rows."],
+     ["Excel", "SUMIFS", "INDEX/MATCH", "Tables", "VBA", "Python"], "4,700 / 4,700", "Excel values matching a Python check", True),
     ("encore", "FULL-STACK · TDD · CONCURRENCY", "Encore: Ticket Booking",
      ["Ticket booking that can't oversell: one conditional UPDATE,", "races forced in tests, every rule written test-first."],
      ["FastAPI", "PostgreSQL", "React 19", "TypeScript", "134 tests"], "30 → 5", "parallel requests for 5 seats → 5 bookings", True),
@@ -294,7 +297,7 @@ def contact():
 
 if __name__ == "__main__":
     hero()
-    section("projects", "Projects", "Twelve systems, each with the number I'd defend in an interview. Click a card for the repo.")
+    section("projects", "Projects", "Thirteen systems, each with the number I'd defend in an interview. Click a card for the repo.")
     section("stack", "Stack", "What my recent repos are actually built with.")
     section("experience", "Experience", "Internship, degree, and what I'm doing now.")
     section("recognition", "Recognition", "Hackathon, problem solving, certifications.")
