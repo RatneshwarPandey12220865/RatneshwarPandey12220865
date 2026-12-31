@@ -1,10 +1,12 @@
 <a name="top"></a>
 
-<a href="https://ratneshwarpandey12220865.github.io/"><img src="hero.svg" width="100%" alt="Ratneshwar Pandey — I build multi-agent AI systems that cite their sources, and the full-stack and cloud plumbing that gets them to production. Open to full-time roles, Bhopal, India."/></a>
+<a href="https://ratneshwarpandey12220865.github.io/"><img src="hero.svg" width="100%" alt="Ratneshwar Pandey — I build multi-agent AI systems that cite their sources, and the data, full-stack and cloud plumbing that gets them to production. Open to full-time roles, Bhopal, India."/></a>
 
 <p align="center">
   <a href="https://ratneshwarpandey12220865.github.io/"><b>▶ Interactive portfolio</b></a> ·
+  <a href="#new"><b>Just shipped</b></a> ·
   <a href="#projects"><b>Projects</b></a> ·
+  <a href="#guess"><b>Guess the result</b></a> ·
   <a href="#stack"><b>Stack</b></a> ·
   <a href="#experience"><b>Experience</b></a> ·
   <a href="#recognition"><b>Recognition</b></a> ·
@@ -20,16 +22,64 @@
 
 <br>
 
-<a name="projects"></a>
-<img src="section-projects.svg" width="100%" alt="Projects"/>
-
-> [!TIP]
-> **Just shipped: [Expense & Budget Tracker](https://github.com/RatneshwarPandey12220865/Expense-Budget-Tracker-Automation)**, an Excel workbook where every number is a live formula: a month picker drives KPI cards, budget-vs-actual flags and charts, and new rows categorize themselves. Python turns raw bank and card statements into the workbook, and all 4,700 values Excel calculates match an independent Python check.
+<a name="new"></a>
+<img src="section-new.svg" width="100%" alt="Just shipped"/>
 
 <p>
-  <a href="https://github.com/RatneshwarPandey12220865/Expense-Budget-Tracker-Automation"><img src="card-excel.svg" width="49%" alt="Expense and Budget Tracker: Excel dashboard with Python automation (new)"/></a>
-  <a href="https://github.com/RatneshwarPandey12220865/encore-ticket-booking"><img src="card-encore.svg" width="49%" alt="Encore: ticket booking that can't oversell"/></a>
+  <a href="https://github.com/RatneshwarPandey12220865/nba-copilot"><img src="card-nba.svg" width="49%" alt="B2B Next-Best-Action Copilot: 15 of 17 false claims blocked in testing"/></a>
+  <a href="https://github.com/RatneshwarPandey12220865/campaign-analyst"><img src="card-campaign.svg" width="49%" alt="Campaign Analyst Agent: 80% correct against 34% for a no-LLM baseline"/></a>
 </p>
+<p>
+  <a href="https://github.com/RatneshwarPandey12220865/dellivery-ndr-agent"><img src="card-ndr.svg" width="49%" alt="Dellivery NDR Rescue Agent: delivery rescue chat in 4 languages"/></a>
+  <a href="https://github.com/RatneshwarPandey12220865/multi-source-power-bi-dashboard"><img src="card-pbimulti.svg" width="49%" alt="Multi-Source Power BI Dashboard with 9 data quality checks"/></a>
+</p>
+<p align="center">
+  <a href="https://dellivery-ndr-agent-d9y3.onrender.com"><b>▶ Open the live NDR agent</b></a> (free hosting: the first visit can take about a minute) ·
+  <a href="https://datastudio.google.com/reporting/2f18eb29-ee68-4526-8859-55d97bbb6968"><b>▶ Open the live Olist dashboard</b></a>
+</p>
+
+<details>
+<summary>🔍 <b>How it works:</b> the copilot that fact-checks its own emails</summary>
+
+```mermaid
+flowchart LR
+  A[Order history] --> B[ML ranks customers]
+  B --> C[Code picks the card]
+  C --> D[Retrieve product facts]
+  D --> E[LLM drafts email]
+  E --> F{Claim checker}
+  F -- rejected, 1 retry --> E
+  F -- supported --> H[Person approves or rejects]
+```
+
+</details>
+
+<details>
+<summary>🔍 <b>How it works:</b> the analyst whose LLM never calculates</summary>
+
+```mermaid
+flowchart LR
+  Q[Question] --> P[LLM plans tool calls]
+  P --> X[Code runs SQL, A/B test or targeting]
+  X -- error, up to 2 repairs --> P
+  X --> E[LLM explains the result]
+  E --> C[Code checks every number]
+  C --> A[Answer, limits and SQL]
+  P -- not in the data --> N[Declines to answer]
+```
+
+</details>
+
+<br>
+
+<a name="projects"></a>
+<img src="section-projects.svg" width="100%" alt="Projects by field"/>
+
+<a name="ai"></a>
+<details open>
+<summary><b>🤖 AI agents &amp; RAG</b> · 9 projects</summary>
+<br>
+
 <p>
   <a href="https://github.com/RatneshwarPandey12220865/AISupplyChainDisruptionAgent"><img src="card-supplychain.svg" width="49%" alt="AI Supply Chain Disruption Agent"/></a>
   <a href="https://github.com/RatneshwarPandey12220865/ai-codebase-migration-agent"><img src="card-migration.svg" width="49%" alt="AI Codebase Migration Agent"/></a>
@@ -48,14 +98,98 @@
 </p>
 <p>
   <a href="https://github.com/RatneshwarPandey12220865/MultiAgentResearchAssistant"><img src="card-research.svg" width="49%" alt="Multi-Agent Research Assistant"/></a>
+</p>
+
+</details>
+
+<a name="data"></a>
+<details>
+<summary><b>📊 Data, BI &amp; automation</b> · 6 projects</summary>
+<br>
+
+<p>
+  <a href="https://github.com/RatneshwarPandey12220865/olist-delivery-experience-analysis"><img src="card-olist.svg" width="49%" alt="Late Deliveries and Reviews: 6.8% of orders, 32.5% of bad reviews"/></a>
+  <a href="https://github.com/RatneshwarPandey12220865/cookie-cats-ab-test-decision"><img src="card-cookie.svg" width="49%" alt="Cookie Cats A/B test: do not ship"/></a>
+</p>
+<p>
+  <a href="https://github.com/RatneshwarPandey12220865/automated-weekly-kpi-report"><img src="card-kpi.svg" width="49%" alt="Automated Weekly KPI Report"/></a>
+  <a href="https://github.com/RatneshwarPandey12220865/excel-to-power-bi-migration"><img src="card-pbimigration.svg" width="49%" alt="Excel to Power BI Migration: 78 of 78 rows match"/></a>
+</p>
+<p>
+  <a href="https://github.com/RatneshwarPandey12220865/automated-monthly-reporting-excel"><img src="card-monthly.svg" width="49%" alt="Automated Monthly Reporting in Excel"/></a>
+  <a href="https://github.com/RatneshwarPandey12220865/Expense-Budget-Tracker-Automation"><img src="card-excel.svg" width="49%" alt="Expense and Budget Tracker: Excel dashboard with Python automation"/></a>
+</p>
+
+<details>
+<summary>🔍 <b>How it works:</b> the weekly KPI pipeline that refuses bad data</summary>
+
+```mermaid
+flowchart LR
+  I[Weekly CSVs] --> C[Clean]
+  C --> K{Check}
+  K -- bad week --> S[Nothing loaded, reason logged]
+  K -- good --> D[(SQLite)]
+  D --> Q[7 KPIs in SQL]
+  Q --> R[HTML report, alerts, Excel history]
+```
+
+</details>
+
+</details>
+
+<a name="fintech"></a>
+<details>
+<summary><b>💳 Fintech</b> · 4 projects</summary>
+<br>
+
+<p>
+  <a href="https://github.com/RatneshwarPandey12220865/CryptoPaymentGateway"><img src="card-crypto.svg" width="49%" alt="Crypto Payment Gateway in Rust, non-custodial"/></a>
+  <a href="https://github.com/RatneshwarPandey12220865/fraudshield"><img src="card-fraud.svg" width="49%" alt="FraudShield: real-time fraud scoring"/></a>
+</p>
+<p>
+  <a href="https://github.com/RatneshwarPandey12220865/payrecon"><img src="card-payrecon.svg" width="49%" alt="PayRecon: payment reconciliation"/></a>
+  <a href="https://github.com/RatneshwarPandey12220865/creditwise"><img src="card-creditwise.svg" width="49%" alt="CreditWise: loan management and credit risk"/></a>
+</p>
+
+<details>
+<summary>🔍 <b>How it works:</b> FraudShield, from transaction to analyst</summary>
+
+```mermaid
+flowchart LR
+  T[Transaction] --> F[Features from 30-day history]
+  F --> M[XGBoost score + SHAP]
+  M -- low risk --> L[Stored]
+  M -- medium or high --> A[Alert + case]
+  A -- WebSocket --> H[Analyst decides]
+  H --> Q[Live model-quality monitoring]
+```
+
+</details>
+
+</details>
+
+<a name="fullstack"></a>
+<details>
+<summary><b>🧱 Full-stack &amp; DevOps</b> · 5 projects</summary>
+<br>
+
+<p>
+  <a href="https://github.com/RatneshwarPandey12220865/encore-ticket-booking"><img src="card-encore.svg" width="49%" alt="Encore: ticket booking that can't oversell"/></a>
   <a href="https://github.com/RatneshwarPandey12220865/EcommercePlatform"><img src="card-ecommerce.svg" width="49%" alt="E-Commerce Platform"/></a>
 </p>
 <p>
   <a href="https://github.com/RatneshwarPandey12220865/ProjectManagementWebsite"><img src="card-pm.svg" width="49%" alt="Project Management Platform"/></a>
 </p>
 
+| DevOps practice | What it does | Built with |
+|---|---|---|
+| [audit-ops](https://github.com/RatneshwarPandey12220865/audit-ops) | Audit-log API with the operations work around it: metrics, alerts, backup checks and an incident runbook you can test by breaking it | Docker, Prometheus, GitHub Actions |
+| [infra-deploy](https://github.com/RatneshwarPandey12220865/infra-deploy) | Dev and prod environments as code, with release, rollback and drift detection, on local Docker | Terraform, Docker |
+
+</details>
+
 <details>
-<summary><b>More projects</b>: AI tools, automation, full-stack apps and QA</summary>
+<summary><b>➕ More projects</b> · 11 more: AI tools, automation, full-stack apps and QA</summary>
 <br>
 
 | Project | What it does | Built with |
@@ -76,9 +210,39 @@
 
 <br>
 
+<a name="guess"></a>
+<img src="section-guess.svg" width="100%" alt="Guess the result"/>
+
+<details>
+<summary><b>1.</b> A mobile game wants to move its first gate from level 30 to level 40. Ship it?</summary>
+
+> **No.** Day-7 retention fell from 19.02% to 18.20% (p = 0.002) across 90,189 players. [Read the decision memo](https://github.com/RatneshwarPandey12220865/cookie-cats-ab-test-decision/blob/HEAD/MEMO.md)
+
+</details>
+<details>
+<summary><b>2.</b> 6.8% of orders arrive late. What share of the 1-2 star reviews do they receive: 7%, 15% or 33%?</summary>
+
+> **About 33%.** Late orders receive 32.5% of all 1-2 star reviews, and in 70% of those cases the customer was still waiting when they wrote it. It is a strong link, not proof of cause. [See the analysis](https://github.com/RatneshwarPandey12220865/olist-delivery-experience-analysis)
+
+</details>
+<details>
+<summary><b>3.</b> 30 people click "book" at the same moment. 5 seats are left. How many bookings?</summary>
+
+> **Exactly 5.** One conditional <code>UPDATE</code> reserves the seat, and the tests force the race. [See the code](https://github.com/RatneshwarPandey12220865/encore-ticket-booking)
+
+</details>
+<details>
+<summary><b>4.</b> Two emails, 64,000 customers. Does an ML model that picks the email per customer beat sending everyone the better one?</summary>
+
+> **No.** Both reach an 18.1% visit rate, so the simple option wins. [See the experiment](https://github.com/RatneshwarPandey12220865/campaign-analyst#whom-should-we-target)
+
+</details>
+
+<br>
+
 <a name="stack"></a>
 <img src="section-stack.svg" width="100%" alt="Stack"/>
-<img src="stack.svg" width="100%" alt="AI/LLM: HF Transformers, LangGraph, LangChain, OpenAI SDK, Tesseract, Ollama, Qdrant, ChromaDB. Backend: FastAPI, Express, SQLAlchemy, Celery, Spring Boot, Django, GraphQL. Frontend: React, Tailwind, Next.js, Zustand, Streamlit. Data: PostgreSQL, MongoDB, Redis. Ship and test: Docker, Pytest, Playwright, GitHub Actions, AWS Lambda."/>
+<img src="stack.svg" width="100%" alt="Tools counted across my 20 most recently updated public repos. AI and ML: scikit-learn, LangGraph, OpenAI SDK, LangChain, HF Transformers, XGBoost, SHAP. Backend: FastAPI, SQLAlchemy, Alembic, Celery, Rust with Axum. Frontend: React, TypeScript, Tailwind CSS, Recharts, Streamlit, Next.js. Data and BI: pandas, PostgreSQL, Excel, Redis, SciPy, Power BI, DuckDB. Ship and test: Pytest, GitHub Actions, Docker, Prometheus, Playwright, Terraform."/>
 
 <br><br>
 
@@ -125,7 +289,7 @@
 <br>
 
 <a name="contact"></a>
-<a href="mailto:pandeyratneshwar1@gmail.com?subject=Role%20opportunity"><img src="contact.svg" width="100%" alt="Hiring for AI, full-stack or cloud work? Email pandeyratneshwar1@gmail.com"/></a>
+<a href="mailto:pandeyratneshwar1@gmail.com?subject=Role%20opportunity"><img src="contact.svg" width="100%" alt="Hiring for AI, data, full-stack or cloud? Email pandeyratneshwar1@gmail.com"/></a>
 
 <p align="center">
   <a href="https://ratneshwarpandey12220865.github.io/">Interactive portfolio</a> ·

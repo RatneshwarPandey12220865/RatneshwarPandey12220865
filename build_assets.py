@@ -20,6 +20,8 @@ STYLE = f"""
 .d{{font-family:{DISPLAY}}} .b{{font-family:{BODY}}} .m{{font-family:{MONO}}}
 .flow{{stroke-dasharray:4 4;animation:flow .7s linear infinite}}
 .pulse{{animation:pulse 2.4s ease-out infinite;transform-origin:center;transform-box:fill-box}}
+.qa{{opacity:0;animation:qa 18s linear infinite}} .q2{{animation-delay:6s}} .q3{{animation-delay:12s}}
+@keyframes qa{{0%{{opacity:0}}2%,31%{{opacity:1}}33.3%,100%{{opacity:0}}}}
 @keyframes flow{{to{{stroke-dashoffset:-16}}}}
 @keyframes pulse{{0%{{opacity:.55;transform:scale(1)}}80%,100%{{opacity:0;transform:scale(2.6)}}}}
 @media (prefers-color-scheme:dark){{
@@ -27,7 +29,7 @@ STYLE = f"""
  .ink{{fill:#E4EAF0}} .mu{{fill:#8E9BAA}} .ac{{fill:#58A2EE}} .acs{{fill:#132B44}} .acst{{stroke:#58A2EE}}
  .mk{{fill:#F2B84B}} .mks{{fill:#3A2E12}} .mkst{{stroke:#F2B84B}} .ok{{fill:#44BD78}} .onac{{fill:#06101C}}
 }}
-@media (prefers-reduced-motion:reduce){{.flow,.pulse{{animation:none}}}}
+@media (prefers-reduced-motion:reduce){{.flow,.pulse,.qa{{animation:none}}.q1{{opacity:1}}}}
 </style>"""
 
 
@@ -50,6 +52,20 @@ def mono_w(s, size):  # monospace advance is ~0.6em
 
 
 # ------------------------------------------------------------------ hero
+# The hero cycles through these: (question, answer lines, source repo).
+HERO_QA = [
+    ("Can an LLM be trusted with numbers?",
+     ["Only if it never calculates. The campaign analyst plans", "and explains, code does the maths: 40 of 50 new questions",
+      "right, against 17 of 50 for a no-LLM baseline."], "campaign-analyst"),
+    ("How do you stop AI emails making false claims?",
+     ["Check every sentence against the product documents.", "The B2B copilot blocked 15 of 17 false claims in testing,",
+      "and a person still approves every email."], "nba-copilot"),
+    ("What do late deliveries really cost?",
+     ["Only 6.8% of Olist's delivered orders were late, yet they", "drew 32.5% of all 1-2 star reviews. Start with Rio:",
+      "it accounts for 23% of the late orders."], "olist-delivery-experience-analysis"),
+]
+
+
 def hero():
     W, H = 1200, 440
     b = [f'<rect x="0.5" y="0.5" width="{W-1}" height="{H-1}" rx="18" class="bg ln" stroke-width="1"/>']
@@ -67,7 +83,7 @@ def hero():
     b.append(t(48, 288, "I build", "mu b", 20, extra='textLength="64" lengthAdjust="spacingAndGlyphs"'))
     b.append(t(121, 288, "multi-agent AI systems that cite their sources", "ink b", 20, 500,
                extra='textLength="432" lengthAdjust="spacingAndGlyphs"'))
-    b.append(t(48, 318, "— and the full-stack and cloud plumbing that", "mu b", 20))
+    b.append(t(48, 318, "— and the data, full-stack and cloud plumbing that", "mu b", 20))
     b.append(t(48, 348, "gets them to production.", "mu b", 20))
     # facts
     facts = [("LAST ROLE", "SWE Intern, KPMG"), ("DEGREE", "B.Tech CSE · 7.98"),
@@ -84,7 +100,8 @@ def hero():
     b.append(t(cx + 20, cy + 36, "Ask my portfolio", "ink d", 20, 700))
     b.append(t(cx + cw - 20, cy + 35, "SUPERVISOR → INDEXES → CITATIONS", "mu m", 10.5, 500, "end", 'letter-spacing="0.8"'))
     b.append(f'<rect x="{cx+20}" y="{cy+52}" width="{cw-110}" height="40" rx="9" class="bg ln" stroke-width="1"/>')
-    b.append(t(cx + 34, cy + 77, "Which project shows production AI work?", "ink b", 15))
+    for i, (q, _, _) in enumerate(HERO_QA, 1):
+        b.append(f'<g class="qa q{i}">' + t(cx + 34, cy + 77, q, "ink b", 15) + '</g>')
     b.append(f'<rect x="{cx+cw-82}" y="{cy+52}" width="62" height="40" rx="9" class="ac"/>')
     b.append(t(cx + cw - 51, cy + 77, "Run", "onac b", 15, 600, "middle"))
     # graph (site geometry scaled 0.86, offset)
@@ -108,13 +125,11 @@ def hero():
     # answer
     ay = cy + 262
     b.append(t(cx + 20, ay, "GROUNDED ANSWER", "mu m", 10.5, 500, extra='letter-spacing="0.8"'))
-    b.append(t(cx + cw - 20, ay, "3 SOURCES", "mu m", 10.5, 500, "end", 'letter-spacing="0.8"'))
-    b.append(t(cx + 20, ay + 24, "The Government Gazette Intelligence Agent sends each", "ink b", 14.5))
-    b.append(t(cx + 20, ay + 45, "question through a supervisor to search, OCR and", "ink b", 14.5))
-    b.append(t(cx + 20, ay + 66, "citation agents — every answer cites the source PDF.", "ink b", 14.5))
-    b.append(f'<rect x="{cx+cw-44}" y="{ay+53}" width="22" height="18" rx="4" class="mks"/>')
-    b.append(t(cx + cw - 33, ay + 66, "1", "ink m", 11, 600, "middle"))
-    b.append(t(cx + 20, cy + ch + 26, "▶ Try it live — ratneshwarpandey12220865.github.io", "ac m", 13, 500))
+    for i, (_, lines, repo) in enumerate(HERO_QA, 1):
+        g = [t(cx + cw - 20, ay, repo, "ac m", 11, 600, "end")]
+        g += [t(cx + 20, ay + 24 + j * 21, ln, "ink b", 14.5) for j, ln in enumerate(lines)]
+        b.append(f'<g class="qa q{i}">' + "".join(g) + '</g>')
+    b.append(t(cx + 20, cy + ch + 26, "▶ Interactive portfolio — ratneshwarpandey12220865.github.io", "ac m", 13, 500))
     write("hero.svg", svg(W, H, "".join(b), "Ratneshwar Pandey — builds multi-agent AI systems that cite their sources. Open to full-time roles."))
 
 
@@ -128,12 +143,51 @@ def section(name, title, sub):
 
 # ------------------------------------------------------------------ project cards
 PROJECTS = [
+    ("nba", "AI AGENT · ML RANKING · CLAIM CHECKER", "B2B Next-Best-Action Copilot",
+     ["Ranks business customers, picks a card to pitch and drafts", "the email. Unsupported claims are blocked; a human approves."],
+     ["LangGraph", "Qwen2.5 3B", "scikit-learn", "NLI", "Streamlit"], "15 / 17", "false claims blocked in testing", True),
+    ("campaign", "AI AGENT · A/B TESTS · UPLIFT", "Campaign Analyst Agent",
+     ["Ask a marketing question in plain English. The LLM plans and", "explains, code calculates, and every number is checked."],
+     ["LangGraph", "Qwen2.5 3B", "DuckDB", "Uplift models", "Streamlit"], "80% vs 34%", "agent vs no-LLM baseline, 50 questions", True),
+    ("ndr", "AI AGENT · MULTILINGUAL · LIVE APP", "Dellivery NDR Rescue Agent",
+     ["Chats with customers after a failed COD delivery, rebooks or", "fixes the address, and writes the outcome to the TMS."],
+     ["FastAPI", "DeepSeek", "PostgreSQL", "PII masking", "Ops console"], "4 languages", "English, Hinglish, Hindi and Tamil", True),
+    ("pbimulti", "POWER BI · DATA QUALITY", "Multi-Source Power BI Dashboard",
+     ["PostgreSQL, CSV and Excel in one Power BI model, with a page", "that hunts duplicates, gaps and totals that don't match."],
+     ["Power BI", "DAX", "PostgreSQL", "SQL", "Power Query"], "~99,000", "orders, run through 9 quality checks", True),
+    ("pbimigration", "POWER BI · RECONCILIATION", "Excel to Power BI Migration",
+     ["A monthly Excel sales report rebuilt as a star schema, then", "reconciled by month, category and region."],
+     ["Power BI", "DAX", "Star schema", "SUMIFS", "Data mapping"], "78 / 78", "detail rows match; $109.8M in both"),
+    ("monthly", "EXCEL · POWER QUERY · VBA", "Automated Monthly Reporting",
+     ["One button combines a folder of messy CSVs, cleans them,", "refreshes pivots and charts, and exports the PDF."],
+     ["Excel", "Power Query", "VBA", "Pivot tables"], "1 click", "12 files, 30,726 lines → one PDF"),
+    ("olist", "ANALYTICS · SQL · LOOKER STUDIO", "Late Deliveries & Reviews",
+     ["Do late deliveries hurt? 96,470 orders analysed in SQL, with", "headline numbers re-checked in pandas."],
+     ["SQL", "SQLite", "pandas", "PySpark", "Looker Studio"], "6.8% → 32.5%", "late orders → share of 1-2★ reviews"),
+    ("cookie", "A/B TEST · DECISION MEMO", "Cookie Cats Launch Decision",
+     ["Should the game move its first gate from level 30 to 40?", "A failed split check, honest limits, and a one-page memo."],
+     ["Python", "SciPy", "pandas", "Excel calculator"], "Don't ship", "day-7 retention -0.82 pp, p = 0.002"),
+    ("kpi", "DATA PIPELINE · ALERTS", "Automated Weekly KPI Report",
+     ["Loads, cleans, checks and reports 7 KPIs with one command.", "A bad week is refused whole, never half-loaded."],
+     ["Python", "SQL", "SQLite", "pandas", "HTML report"], "3 weeks early", "crisis flagged before the late-delivery peak"),
+    ("crypto", "RUST · BITCOIN · SOLANA", "Crypto Payment Gateway",
+     ["Non-custodial: a fresh address per invoice, unsigned PSBT", "refunds, reorg handling. Runs on test networks only."],
+     ["Rust", "Axum", "PostgreSQL", "Redis", "Bitcoin Core", "Docker"], "0 keys held", "the server can't move merchant funds"),
+    ("fraud", "FINTECH · REAL-TIME ML", "FraudShield",
+     ["Scores transactions as they arrive and streams alerts, each", "with a SHAP explanation, to analysts over WebSockets."],
+     ["FastAPI", "XGBoost", "SHAP", "React", "PostgreSQL", "Celery"], "0.78 recall", "0.4% false positives, synthetic test set"),
+    ("payrecon", "FINTECH · MATCHING ENGINE", "PayRecon",
+     ["Multi-tenant SaaS that reconciles ledgers against bank and", "gateway files, and flags what's missing or unusual."],
+     ["FastAPI", "Pandera", "RapidFuzz", "React", "PostgreSQL"], "5 passes", "from exact to fuzzy, each with a confidence"),
+    ("creditwise", "FINTECH · CREDIT RISK", "CreditWise",
+     ["Loan platform for customers, officers and admins. The model", "explains the risk; a person makes the decision."],
+     ["FastAPI", "scikit-learn", "SHAP", "React", "Razorpay test"], "0.893 AUC", "held-out test, synthetic applicants"),
     ("excel", "EXCEL · DASHBOARDS · AUTOMATION", "Expense & Budget Tracker (Excel)",
      ["Statement CSVs in, formula-driven Excel dashboard out:", "KPI cards, budget flags, charts, self-categorizing rows."],
-     ["Excel", "SUMIFS", "INDEX/MATCH", "Tables", "VBA", "Python"], "4,700 / 4,700", "Excel values matching a Python check", True),
+     ["Excel", "SUMIFS", "INDEX/MATCH", "Tables", "VBA", "Python"], "4,700 / 4,700", "Excel values matching a Python check"),
     ("encore", "FULL-STACK · TDD · CONCURRENCY", "Encore: Ticket Booking",
      ["Ticket booking that can't oversell: one conditional UPDATE,", "races forced in tests, every rule written test-first."],
-     ["FastAPI", "PostgreSQL", "React 19", "TypeScript", "134 tests"], "30 → 5", "parallel requests for 5 seats → 5 bookings", True),
+     ["FastAPI", "PostgreSQL", "React 19", "TypeScript", "134 tests"], "30 → 5", "parallel requests for 5 seats → 5 bookings"),
     ("supplychain", "MULTI-AGENT · MONTE CARLO · HITL", "Supply Chain Disruption Agent",
      ["Seven LangGraph agents detect, price and fix disruptions;", "safe plans auto-run, risky ones wait for a planner."],
      ["LangGraph", "DeepSeek", "FastAPI", "Next.js", "TimescaleDB", "pgvector"], "10k runs", "Monte Carlo per disruption"),
@@ -200,11 +254,11 @@ def card(pid, doms, title, lines, tags, metric, mlabel, new=False):
 
 # ------------------------------------------------------------------ stack explorer
 STACK = [
-    ("AI / LLM", [("HF Transformers", 5), ("LangGraph", 3), ("LangChain", 3), ("OpenAI SDK", 3), ("Tesseract / OCR", 3), ("Ollama", 1), ("Qdrant", 1), ("ChromaDB", 1)]),
-    ("Backend", [("FastAPI", 9), ("Express", 4), ("SQLAlchemy", 3), ("Celery", 2), ("Spring Boot", 1), ("Django", 1), ("GraphQL", 1)]),
-    ("Frontend", [("React", 12), ("Tailwind CSS", 8), ("Next.js", 5), ("Zustand", 2), ("Streamlit", 2)]),
-    ("Data", [("PostgreSQL", 4), ("MongoDB", 4), ("Redis", 3)]),
-    ("Ship & test", [("Docker", 7), ("Pytest", 3), ("Playwright", 3), ("GitHub Actions", 3), ("AWS Lambda", 1)]),
+    ("AI / ML", [("scikit-learn", 6), ("LangGraph", 4), ("OpenAI SDK", 3), ("LangChain", 2), ("HF Transformers", 2), ("XGBoost", 2), ("SHAP", 2)]),
+    ("Backend", [("FastAPI", 9), ("SQLAlchemy", 6), ("Alembic", 5), ("Celery", 4), ("Rust / Axum", 1)]),
+    ("Frontend", [("React", 6), ("TypeScript", 6), ("Tailwind CSS", 5), ("Recharts", 3), ("Streamlit", 3), ("Next.js", 2)]),
+    ("Data & BI", [("pandas", 9), ("PostgreSQL", 8), ("Excel", 7), ("Redis", 6), ("SciPy", 3), ("Power BI", 2), ("DuckDB", 1)]),
+    ("Ship & test", [("Pytest", 10), ("GitHub Actions", 10), ("Docker", 8), ("Prometheus", 3), ("Playwright", 2), ("Terraform", 1)]),
 ]
 
 
@@ -224,8 +278,8 @@ def stack():
             bw = max(6, n / mx * 60)
             b.append(f'<rect x="{x + colw - 44 - bw}" y="{y - 9}" width="{bw}" height="6" rx="3" class="ac"/>')
             b.append(t(x + colw - 24, y, str(n), "mu m", 12, 500, "end"))
-    b.append(t(0, H - 8, "Bars = how many of my 20 most recently updated repos list it as a dependency.", "mu b", 13))
-    write("stack.svg", svg(W, H, "".join(b), "Tech stack, counted from dependency files across my 20 most recent repositories"))
+    b.append(t(0, H - 8, "Bars = how many of my 20 most recently updated public repos use it, counted from their files (December 2026).", "mu b", 13))
+    write("stack.svg", svg(W, H, "".join(b), "Tech stack, counted from the files of my 20 most recently updated public repositories"))
 
 
 # ------------------------------------------------------------------ experience
@@ -233,7 +287,7 @@ def experience():
     W = 1200
     rows = [
         ("Now", "Looking for my first full-time role", "AI/ML engineering · Full-stack · Cloud & DevOps",
-         ["Shipping agent projects — TaskPilot, Hybrid Router, Gazette Agent — while I interview."], True),
+         ["Shipping agent projects — B2B Copilot, Campaign Analyst, NDR Rescue Agent — while I interview."], True),
         ("Jan – Jul 2026", "Software Engineer Intern", "KPMG",
          ["Built full-stack enterprise apps with React and FastAPI in Agile/Scrum sprints.",
           "Wrote Playwright test automation that streamlined regression testing.",
@@ -284,20 +338,22 @@ def recognition():
 def contact():
     W, H = 1200, 250
     b = [f'<rect x="0.5" y="0.5" width="{W-1}" height="{H-1}" rx="18" class="bg ln" stroke-width="1"/>',
-         t(48, 86, "Hiring for AI, full-stack", "ink d", 50, 800, extra='letter-spacing="-1.5"'),
-         t(48, 142, "or cloud work?", "ink d", 50, 800, extra='letter-spacing="-1.5"'),
+         t(48, 86, "Hiring for AI, data,", "ink d", 50, 800, extra='letter-spacing="-1.5"'),
+         t(48, 142, "full-stack or cloud?", "ink d", 50, 800, extra='letter-spacing="-1.5"'),
          t(48, 180, "I reply to every email. A short note about the role and team is plenty.", "mu b", 17)]
     mail = "pandeyratneshwar1@gmail.com"
     b.append(t(48, 222, mail, "ink m", 20, 600))
     b.append(f'<rect x="48" y="229" width="{mono_w(mail, 20)}" height="2.5" class="ac"/>')
     b.append(f'<rect x="{W-230}" y="196" width="182" height="40" rx="9" class="ac"/>')
     b.append(t(W - 139, 221, "Email me  →", "onac b", 15, 600, "middle"))
-    write("contact.svg", svg(W, H, "".join(b), "Hiring for AI, full-stack or cloud work? Email pandeyratneshwar1@gmail.com"))
+    write("contact.svg", svg(W, H, "".join(b), "Hiring for AI, data, full-stack or cloud? Email pandeyratneshwar1@gmail.com"))
 
 
 if __name__ == "__main__":
     hero()
-    section("projects", "Projects", "Thirteen systems, each with the number I'd defend in an interview. Click a card for the repo.")
+    section("projects", "Projects", "Pick a field to open it. Every card carries the number I'd defend in an interview.")
+    section("new", "Just shipped", "Four recent highlights. Click a card for the repo.")
+    section("guess", "Guess the result", "Four real questions from my repos. Make a guess, then click to check.")
     section("stack", "Stack", "What my recent repos are actually built with.")
     section("experience", "Experience", "Internship, degree, and what I'm doing now.")
     section("recognition", "Recognition", "Hackathon, problem solving, certifications.")
