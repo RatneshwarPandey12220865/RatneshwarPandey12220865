@@ -188,7 +188,6 @@ flowchart LR
 
 {{RECOGNITION}}
 <p align="center">
-  <img src="https://github-readme-stats.vercel.app/api?username=RatneshwarPandey12220865&show_icons=true&rank_icon=github&border_radius=14&bg_color=15180F&border_color=33392A&title_color=FFB454&text_color=A8AC98&icon_color=7FE0C9&ring_color=FFB454" height="170" alt="GitHub stats"/>
   <img src="https://streak-stats.demolab.com/?user=RatneshwarPandey12220865&border_radius=14&background=15180F&stroke=33392A&border=33392A&ring=FFB454&fire=E0684F&currStreakNum=EEF0E4&sideNums=EEF0E4&currStreakLabel=FFB454&sideLabels=A8AC98&dates=7D826F" height="170" alt="GitHub streak"/>
 </p>
 
