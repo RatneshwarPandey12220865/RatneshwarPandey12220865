@@ -1,0 +1,1330 @@
+[
+ {
+  "name": "switchyard-integration-agent",
+  "title": "Switchyard: Integration Agent",
+  "cat": [
+   "AI/ML",
+   "Full-Stack"
+  ],
+  "lang": "Python",
+  "drop": 1,
+  "viz": "sw",
+  "kicker": "AI agent · MCP · human approval",
+  "desc": "Ask in one sentence and it works across a company's CRM, ERP, mail and chat: it finds the delayed orders, works out whose customers they are, drafts the emails, and waits. Nothing is sent or changed until a person approves it. The four connected systems are simulated.",
+  "tech": [
+   "LangGraph",
+   "MCP",
+   "FastAPI",
+   "Next.js",
+   "PostgreSQL",
+   "Redis Streams",
+   "OAuth 2.0",
+   "Docker"
+  ],
+  "date": "2027-01-01",
+  "metric": "4 systems",
+  "metricLabel": "behind one question; every write needs an approved proposal",
+  "highlights": [
+   "Approval is enforced in the MCP tool server, not in the agent: a write runs only with the ID of a proposal approved with exactly those arguments",
+   "A crash can't send an email twice, because the proposal ID is also the idempotency key. A test kills the worker right after sending to check it",
+   "Uncertain customer matches are never acted on: \"Iron Bark Cycle Works\" may be \"Ironbark Cycles\", so the agent asks",
+   "The HTTP client handles two OAuth flows, one-time refresh tokens, rate limits, retries and a circuit breaker; an outage ends in an answer, not a hung run",
+   "A signed ERP event can start a run by itself, and read-only tools are open to other MCP clients",
+   "Works offline with a rule-based planner, or with DeepSeek or Claude. The model paths are tested against a stand-in server, not yet the live APIs"
+  ]
+ },
+ {
+  "name": "marginalia-knowledge-agent",
+  "title": "Marginalia: Cited Answers",
+  "cat": [
+   "AI/ML",
+   "Full-Stack"
+  ],
+  "lang": "Python",
+  "drop": 2,
+  "viz": "mg",
+  "kicker": "RAG · permissions · sentence citations",
+  "desc": "Answers from a company's own documents, shows the sentence behind every statement, and prepares the paperwork that follows. It searches only what the person asking is allowed to read.",
+  "tech": [
+   "LangGraph",
+   "pgvector",
+   "BM25",
+   "Reranking",
+   "ONNX",
+   "FastAPI",
+   "Next.js",
+   "PostgreSQL"
+  ],
+  "date": "2027-01-01",
+  "metric": "0 leaks",
+  "metricLabel": "in 348 runs: every test question, asked as six different people",
+  "highlights": [
+   "Access is checked before the search, in the database query, so forbidden text is never ranked, logged or handed to a model",
+   "Hybrid search plus a reranker puts the right passage first for 88% of 50 test questions, and in the top five for all of them (keyword search: 58% and 84%)",
+   "A citation is a sentence number, not a quote: an answer can point to the wrong sentence but can't make one up",
+   "Reimbursements are calculated by code, and every cut links to the policy rule behind it. The agent has no tool to send anything",
+   "When someone loses access to a source, their old answers based on it are hidden too",
+   "Known limits: the sample documents are short and tidy, 81% of answerable runs cite the right passage, and there are no follow-up questions yet"
+  ]
+ },
+ {
+  "name": "millwright-field-service-ai",
+  "title": "Millwright: Predictive Maintenance",
+  "cat": [
+   "AI/ML",
+   "Full-Stack"
+  ],
+  "lang": "Python",
+  "drop": 3,
+  "viz": "mw",
+  "kicker": "anomaly detection · AI diagnosis · dispatch",
+  "desc": "Learns how each machine behaves at its current load, notices drift before the alarm limit, finds the cause in the manual, plans the repair, and closes the job only when the sensors agree.",
+  "tech": [
+   "LangGraph",
+   "NumPy",
+   "FastAPI",
+   "Next.js",
+   "PostgreSQL",
+   "Docker"
+  ],
+  "date": "2027-01-01",
+  "metric": "14.7 h",
+  "metricLabel": "median head start on the alarm limit, across 52 simulated faults",
+  "highlights": [
+   "All 52 simulated faults were noticed before the alarm limit, with no false alarms in 109 healthy machine days. A fixed average caught 87%",
+   "Detection is statistics, not a language model: it runs on every reading, costs nothing and gives the same answer twice",
+   "The cause is right in 90% of 39 cases when a fault is 30% developed, and in all of them from halfway on, using the built-in rules",
+   "Code checks that every quote is really in the manual and that no part number was made up",
+   "A job closes after 20 normal readings, not when someone presses a button. The lock-out step is always first and can't be skipped",
+   "All data is simulated. A real plant is messier, so read the numbers as a comparison of methods"
+  ]
+ },
+ {
+  "name": "routeslip-ai-operations",
+  "title": "Routeslip: Back-Office Automation",
+  "cat": [
+   "AI/ML",
+   "Full-Stack",
+   "Automation"
+  ],
+  "lang": "Python",
+  "drop": 4,
+  "viz": "rs",
+  "kicker": "workflow engine · approvals · audit log",
+  "desc": "Six back-office workflows, from invoices to onboarding. Agents read documents, look up records and draft messages; people decide on anything that books money, changes a record or sends an email. Admins can edit each workflow in the browser.",
+  "tech": [
+   "LangGraph",
+   "Celery",
+   "FastAPI",
+   "Next.js",
+   "PostgreSQL",
+   "Redis",
+   "Docker",
+   "GitHub Actions"
+  ],
+  "date": "2027-01-01",
+  "metric": "6 workflows",
+  "metricLabel": "each a JSON definition; runs can pause for hours",
+  "highlights": [
+   "When a run reaches an approval it is checkpointed and the worker moves on; a decision hours later resumes it from that point",
+   "A workflow can't be saved if it writes data or sends email without an approval first, unless the step says so explicitly",
+   "A step never takes effect twice, even if the worker dies between the write and the checkpoint",
+   "Tenant isolation is enforced in the database session, not in each query",
+   "The audit log is hash-chained, so an edited or deleted entry is detected",
+   "Known limits: the offline model reads 18 of 21 test fields and sorts 5 of 6 messages. Documents are pasted as text, with no upload or OCR"
+  ]
+ },
+ {
+  "name": "faultline",
+  "title": "Faultline: Chaos Testing",
+  "cat": [
+   "QA",
+   "Backend"
+  ],
+  "lang": "Python",
+  "dropTest": 1,
+  "viz": "ft",
+  "kicker": "chaos testing · TCP proxy · data checks",
+  "desc": "Breaks an application's dependencies on purpose and measures what survives. A proxy sits in front of the payment provider, catalog or cache, misbehaves while traffic flows, and then checks that the data is still correct.",
+  "tech": [
+   "asyncio",
+   "TCP proxy",
+   "httpx",
+   "FastAPI",
+   "SQLite",
+   "pytest",
+   "Docker",
+   "GitHub Actions"
+  ],
+  "date": "2027-01-01",
+  "metric": "60 × 3",
+  "metricLabel": "orders charged 3 times by ordinary retry code; none by the resilient version",
+  "highlights": [
+   "Six faults on raw TCP: latency, refused or hanging connections, lost or cut-off replies, and low bandwidth",
+   "Open-loop load: requests start on schedule even when the service stalls, so the worst latencies aren't hidden",
+   "After each run, the order book is compared with the payment provider's ledger",
+   "Every experiment is a hypothesis in a TOML file that can be proven wrong, with an exit code for CI",
+   "Also a pytest fixture, so one test can put a hanging database behind your own code",
+   "58 tests, 96% branch coverage. The shop is a demo written for this purpose: it shows what the tool can detect, not how common the bugs are"
+  ]
+ },
+ {
+  "name": "driftguard",
+  "title": "DriftGuard: API Contracts",
+  "cat": [
+   "QA",
+   "Backend"
+  ],
+  "lang": "Python",
+  "dropTest": 2,
+  "kicker": "API contracts · CI gate",
+  "desc": "Detects breaking changes in an HTTP API before its consumers do. It records what the API really returns, compares each new version, and names who would break.",
+  "tech": [
+   "JSON Schema",
+   "OpenAPI",
+   "FastAPI",
+   "SQLite",
+   "pytest",
+   "Docker",
+   "GitHub Actions"
+  ],
+  "date": "2027-01-01",
+  "metric": "33 rules",
+  "metricLabel": "that know which direction the data flows",
+  "highlights": [
+   "The same edit can be safe in a response and breaking in a request, and the engine knows the difference",
+   "Recognises renames from type, name and hashed values, so the report says \"renamed\" instead of \"removed and added\"",
+   "Each consumer lists the fields it uses, so the gate can fail only when someone is really affected",
+   "Exceptions need a reason and an end date; after that date the build fails again",
+   "116 tests, 96% branch coverage. Property tests over 400 random schemas found a real bug in the engine, now fixed",
+   "Known limit: a field that never appears in a recorded sample is invisible, unless you import the OpenAPI file"
+  ]
+ },
+ {
+  "name": "rewind",
+  "title": "Rewind: Failure to Test",
+  "cat": [
+   "QA",
+   "Backend"
+  ],
+  "lang": "Python",
+  "dropTest": 3,
+  "kicker": "record &amp; replay · test generation",
+  "desc": "Turns a production failure into a small pytest file that fails until the bug is fixed. Names, emails and phone numbers are replaced before anything is stored.",
+  "tech": [
+   "ASGI",
+   "Delta debugging",
+   "FastAPI",
+   "SQLite",
+   "pytest",
+   "Docker",
+   "GitHub Actions"
+  ],
+  "date": "2027-01-01",
+  "metric": "68 → 7",
+  "metricLabel": "values left after cutting four failing requests down to what matters",
+  "highlights": [
+   "Records the three things that usually differ: the input, the date, and what other services answered",
+   "In the demo, 11 failures group into 4 bugs; the generated tests all fail on the first release and all pass on the fix",
+   "A later refactoring brings one bug back, and it is caught with the line that causes it",
+   "Pseudonyms keep length, script and letter case, so a bug that needs a Tamil name still happens with a different Tamil name",
+   "83 tests, 95% branch coverage. A property test found a real leak on its first run: a phone number followed by a full stop",
+   "Known limit: pseudonymised is not anonymous. A nickname in free text is kept, so the database still needs protecting"
+  ]
+ },
+ {
+  "name": "flakelens",
+  "title": "FlakeLens: Flaky Test Finder",
+  "cat": [
+   "QA",
+   "Automation"
+  ],
+  "lang": "Python",
+  "dropTest": 4,
+  "kicker": "flaky tests · controlled experiments",
+  "desc": "Finds flaky tests, proves why they are flaky, and prints a command that reproduces the failure. It changes one factor at a time: order, seed, timing or network.",
+  "tech": [
+   "pytest plugin",
+   "Fisher's exact test",
+   "Delta debugging",
+   "SQLite",
+   "Docker",
+   "GitHub Actions"
+  ],
+  "date": "2027-01-01",
+  "metric": "8 / 8",
+  "metricLabel": "planted causes diagnosed, with no healthy test accused",
+  "highlights": [
+   "Runs the suite under six conditions and labels each finding proven, significant or suspected",
+   "Order problems are bisected to the exact test that leaks state: at most 18 runs to find one among 400 tests",
+   "Known flaky tests can be quarantined until a date, after which they fail again",
+   "Reads JUnit XML from past CI runs: pass and fail on the same commit means flaky, a change between commits means a regression or a fix",
+   "65 tests, 96% branch coverage, including one that runs a printed reproduction command and checks that it really fails",
+   "Known limits: 10 rounds mean 60 runs of the suite, and the planted bugs were written for the demo"
+  ]
+ },
+ {
+  "name": "wikipedia-streaming",
+  "title": "Live Wikipedia Edits",
+  "cat": [
+   "Data Eng"
+  ],
+  "lang": "Python",
+  "dropData": 1,
+  "viz": "wk",
+  "kicker": "Kafka · Spark streaming · Grafana",
+  "desc": "Reads every public edit to Wikipedia and its sister sites, counts them per minute and shows them on a live dashboard, bots and people separately. Kill any part and restart it: a script proves that no edit was lost or counted twice.",
+  "tech": [
+   "Kafka",
+   "Spark",
+   "PostgreSQL",
+   "Grafana",
+   "Docker",
+   "pytest",
+   "GitHub Actions"
+  ],
+  "date": "2026-12-31",
+  "metric": "60,007",
+  "metricLabel": "edits in 30 minutes, 0 lost and 0 double counted, with four crashes along the way",
+  "highlights": [
+   "The producer was killed three times and Spark once; the 262 repeated events were all removed",
+   "Kafka and Spark each deliver at least once. Removing repeats by event ID and overwriting totals makes the count exact",
+   "Bad events go to a dead-letter topic with the reason and the original text",
+   "The crash-and-compare check runs in CI on every push",
+   "What broke: a test passed only in UTC, because Spark converts timestamps to the machine's timezone",
+   "Events more than 10 minutes late are dropped, which keeps Spark's memory bounded"
+  ]
+ },
+ {
+  "name": "cdc-lakehouse",
+  "title": "CDC Lakehouse",
+  "cat": [
+   "Data Eng"
+  ],
+  "lang": "Python",
+  "dropData": 2,
+  "kicker": "Debezium · Spark · Delta Lake",
+  "desc": "Keeps analytics tables in step with a changing store database without querying it. Every insert, update and delete flows from the database log through bronze, silver and gold.",
+  "tech": [
+   "Debezium",
+   "Kafka",
+   "Spark",
+   "Delta Lake",
+   "PostgreSQL",
+   "Docker"
+  ],
+  "date": "2026-12-31",
+  "metric": "0 missing",
+  "metricLabel": "rows after 1,600 changes; revenue matches the source exactly",
+  "highlights": [
+   "Ordering uses Kafka offsets, not timestamps, so one rule covers repeats and late arrivals",
+   "Replaying all 1,532 change events on top of the finished tables left every table identical, by row count and hash",
+   "A new column added to the source while running reached silver without a code change",
+   "Customer history is kept, so a sale counts for the city where the customer lived when they ordered",
+   "What broke: Delta splits its log into 50 parts by default. Changing one setting cut the gold step from 42 to 16 seconds"
+  ]
+ },
+ {
+  "name": "city-air-quality-elt",
+  "title": "City Air Quality ELT",
+  "cat": [
+   "Data Eng",
+   "Data/BI"
+  ],
+  "lang": "Python",
+  "dropData": 3,
+  "kicker": "Airflow · dbt · Metabase",
+  "desc": "Loads hourly weather and air quality for 15 cities every day, tests it, and models it to answer one question: which cities have the worst air, and how does the weather affect it?",
+  "tech": [
+   "dbt",
+   "Airflow",
+   "PostgreSQL",
+   "BigQuery",
+   "Metabase",
+   "SQL",
+   "Docker"
+  ],
+  "date": "2026-12-31",
+  "metric": "131,400",
+  "metricLabel": "hourly rows; in winds of 20 km/h or more, PM2.5 sits 44% below normal",
+  "highlights": [
+   "Delhi has the worst air of the 15 cities, with a mean PM2.5 of 88.8 µg/m³. London is the cleanest at 8.5",
+   "Each hour is compared with the same city in the same month; otherwise the result could just mean that clean cities are windy",
+   "34 dbt tests run before the marts are built, and a failure upstream stops them",
+   "Reloading the year from raw files takes 15.4 seconds and gives identical checksums",
+   "What broke: real data contained 102% humidity, and the range test caught it",
+   "Not run yet: the DAGs in a live Airflow, the Docker Compose stack, and BigQuery. Readings are model estimates, not street sensors"
+  ]
+ },
+ {
+  "name": "docs-search-pipeline",
+  "title": "Documentation Search Index",
+  "cat": [
+   "Data Eng",
+   "AI/ML"
+  ],
+  "lang": "Python",
+  "dropData": 4,
+  "kicker": "pgvector · embeddings · evaluation",
+  "desc": "Keeps a searchable index of documentation in step with the files and measures how well it finds the right passage. Runs fully on a laptop, with no API key.",
+  "tech": [
+   "pgvector",
+   "PostgreSQL",
+   "Embeddings",
+   "Reranking",
+   "pytest",
+   "GitHub Actions"
+  ],
+  "date": "2026-12-31",
+  "metric": "10% → 53%",
+  "metricLabel": "right passage first: keyword search → vector search with reranking",
+  "highlights": [
+   "Only changed passages are embedded: after editing 2 pages, adding 1 and deleting 1, it embedded 5 passages and reused 35",
+   "Each document is swapped in one transaction, so a search never sees a mix of old and new",
+   "If more than half the files are missing, the sync stops, because that usually means a wrong path",
+   "What broke: the approximate index skipped correct passages until its search depth went from 40 to 100",
+   "Measured on 30 self-written questions over 28 pages of the PostgreSQL manual, so one question is worth 3 points"
+  ]
+ },
+ {
+  "name": "nba-copilot",
+  "title": "B2B Next-Best-Action Copilot",
+  "cat": [
+   "AI/ML"
+  ],
+  "lang": "Python",
+  "drop2": 1,
+  "viz": "cc",
+  "kicker": "AI agent · ML ranking · claim checker",
+  "desc": "Ranks business customers by their chance of ordering, picks which card to pitch, and drafts the outreach email. A checker blocks any claim the product documents don't support, and a person approves every email. Independent project: company details and spend are synthetic, and nothing is ever sent.",
+  "tech": [
+   "LangGraph",
+   "Qwen2.5 3B",
+   "scikit-learn",
+   "NLI",
+   "Embeddings",
+   "Streamlit",
+   "pytest"
+  ],
+  "date": "2026-12-30",
+  "metric": "15 / 17",
+  "metricLabel": "false claims blocked in testing (rules alone: 5 of 17)",
+  "highlights": [
+   "Gradient boosting ranks who will order in the next 90 days: ROC AUC 0.735 on a later period, against 0.655 for calling the most recent buyer first",
+   "Code, not the LLM, chooses the card with a visible value calculation, so the same customer always gets the same card",
+   "Embedding search puts the right product document in the top 3 for 90% of 40 test questions (TF-IDF: 80%)",
+   "Every sentence passes rules plus an NLI model; a rejected draft gets one retry, then unsupported sentences are removed",
+   "10 prompt-injection attacks hidden in customer notes, with the note filter off: the model obeyed one, and none reached a final email",
+   "Known limit: the checker missed 2 of 17 false claims, which is why LangGraph pauses until a person approves"
+  ]
+ },
+ {
+  "name": "campaign-analyst",
+  "title": "Campaign Analyst Agent",
+  "cat": [
+   "AI/ML",
+   "Data/BI"
+  ],
+  "lang": "Python",
+  "drop2": 2,
+  "viz": "ca",
+  "kicker": "AI agent · A/B tests · uplift",
+  "desc": "Ask a marketing question in plain English. The LLM plans and explains but never calculates: code runs the SQL, A/B test or targeting analysis, and every number in the reply is checked against the result.",
+  "tech": [
+   "LangGraph",
+   "Qwen2.5 3B",
+   "DuckDB",
+   "scikit-learn",
+   "SciPy",
+   "Streamlit",
+   "pytest"
+  ],
+  "date": "2026-12-30",
+  "metric": "80% vs 34%",
+  "metricLabel": "agent vs a no-LLM baseline on 50 new questions",
+  "highlights": [
+   "Runs free on a laptop CPU with a 3B model; median 14 seconds per question",
+   "SQL is locked down: one SELECT on one table, on a read-only database with file access off",
+   "The first version scored 30 of 50. I moved field selection from the model to code, then wrote 50 new questions for the final score",
+   "On 64,000 randomised customers both emails worked, and sending the better one to everyone matched per-customer targeting at an 18.1% visit rate",
+   "Declines questions the data can't answer: 7 of 8 in testing",
+   "Known limit: one answer in five is wrong, so the SQL and test settings are shown with every answer"
+  ]
+ },
+ {
+  "name": "dellivery-ndr-agent",
+  "title": "Dellivery NDR Rescue Agent",
+  "cat": [
+   "AI/ML",
+   "Full-Stack"
+  ],
+  "lang": "Python",
+  "drop2": 3,
+  "viz": "nd",
+  "live": "https://dellivery-ndr-agent-d9y3.onrender.com",
+  "liveLabel": "open live app",
+  "kicker": "AI agent · multilingual · live app",
+  "desc": "Chats with customers after a failed cash-on-delivery attempt, books a new slot, fixes the address or switches to prepaid, and writes the outcome back to the delivery system. The ops desk can take over any chat.",
+  "tech": [
+   "FastAPI",
+   "DeepSeek",
+   "PostgreSQL",
+   "SQLite",
+   "pytest",
+   "GitHub Actions"
+  ],
+  "date": "2026-12-27",
+  "metric": "4",
+  "metricLabel": "languages: English, Hinglish, Hindi and Tamil",
+  "highlights": [
+   "Rules read the message first; DeepSeek only labels what the rules can't, and none of the 300 sample chats needed it",
+   "The LLM never writes to a customer. Every reply is a fixed template, so the bot can't promise a refund or a discount",
+   "Phone, email, pincode and names are masked before anything reaches the model; addresses never go to it",
+   "Idempotency keys are derived from the action, so a retry or restart can't book the same delivery twice",
+   "Ops console with live filters, takeover and hand-back, pilot metrics and cost per rescue",
+   "Runs on sandbox test data; real WhatsApp sending isn't built, so it uses a web chat. Free hosting: the first visit can take about a minute"
+  ]
+ },
+ {
+  "name": "multi-source-power-bi-dashboard",
+  "title": "Multi-Source Power BI Dashboard",
+  "cat": [
+   "Data/BI"
+  ],
+  "lang": "DAX",
+  "desc": "PostgreSQL, CSV and Excel combined in one Power BI model of the Olist marketplace, with a page that checks for duplicates, missing values and totals that don't match.",
+  "tech": [
+   "Power BI",
+   "DAX",
+   "PostgreSQL",
+   "SQL",
+   "Excel"
+  ],
+  "date": "2026-12-30",
+  "metric": "9 checks",
+  "metricLabel": "on about 99,000 orders; 323 have payments that don't match"
+ },
+ {
+  "name": "excel-to-power-bi-migration",
+  "title": "Excel to Power BI Migration",
+  "cat": [
+   "Data/BI"
+  ],
+  "lang": "DAX",
+  "desc": "A monthly sales report built in Excel, rebuilt in Power BI as a star schema, then reconciled by month, category and region.",
+  "tech": [
+   "Power BI",
+   "DAX",
+   "Excel",
+   "SUMIFS",
+   "Star schema"
+  ],
+  "date": "2026-12-30",
+  "metric": "78 / 78",
+  "metricLabel": "detail rows match; $109.8M total in both"
+ },
+ {
+  "name": "automated-monthly-reporting-excel",
+  "title": "Automated Monthly Reporting",
+  "cat": [
+   "Data/BI",
+   "Automation"
+  ],
+  "lang": "VBA",
+  "desc": "One button combines a folder of messy monthly CSVs, cleans them, refreshes the pivot tables and charts, and exports a PDF. If a file misses its control total, no PDF is made.",
+  "tech": [
+   "Excel",
+   "Power Query",
+   "VBA",
+   "Pivot tables"
+  ],
+  "date": "2026-12-30",
+  "metric": "1 click",
+  "metricLabel": "12 files and 30,726 order lines into one PDF"
+ },
+ {
+  "name": "audit-ops",
+  "title": "Audit Log Service",
+  "cat": [
+   "DevOps",
+   "Backend"
+  ],
+  "lang": "Python",
+  "desc": "A small audit-event API with the operations work around it: health checks, Prometheus alerts, verified backups, and an incident runbook you can test by breaking it.",
+  "tech": [
+   "FastAPI",
+   "Prometheus",
+   "Docker",
+   "GitHub Actions",
+   "pytest"
+  ],
+  "date": "2026-12-29"
+ },
+ {
+  "name": "infra-deploy",
+  "title": "Infrastructure as Code",
+  "cat": [
+   "DevOps"
+  ],
+  "lang": "HCL",
+  "desc": "Dev and prod environments from one Terraform config on local Docker, with release, rollback and drift detection.",
+  "tech": [
+   "Terraform",
+   "Docker",
+   "GitHub Actions"
+  ],
+  "date": "2026-12-29"
+ },
+ {
+  "name": "olist-delivery-experience-analysis",
+  "title": "Late Deliveries & Reviews",
+  "cat": [
+   "Data/BI"
+  ],
+  "lang": "Python",
+  "feat": 1,
+  "live": "https://datastudio.google.com/reporting/2f18eb29-ee68-4526-8859-55d97bbb6968",
+  "liveLabel": "open live dashboard",
+  "kicker": "analytics · SQL · Looker Studio",
+  "desc": "How much do late deliveries hurt an online marketplace, and where should it act first? 96,470 orders analysed in SQL, with headline numbers re-checked in pandas and a live dashboard.",
+  "tech": [
+   "SQL",
+   "SQLite",
+   "pandas",
+   "PySpark",
+   "Looker Studio",
+   "Excel"
+  ],
+  "date": "2026-12-27",
+  "metric": "6.8% → 32.5%",
+  "metricLabel": "share of orders that are late → share of 1-2 star reviews",
+  "highlights": [
+   "Average review is 4.29 on time and 2.27 late; comparing within the same state, category and month, late orders still score 1.95 points lower",
+   "In 72% of late orders the seller shipped on time, so it is mostly the carrier leg",
+   "Rio de Janeiro is the place to start: 12.1% of its orders are late, 23% of all late orders",
+   "Repeat purchases: not proven. The gap could be chance (p = 0.055), and the report says so",
+   "A PySpark version reproduces four of the queries, and every value matches the SQL"
+  ]
+ },
+ {
+  "name": "automated-weekly-kpi-report",
+  "title": "Automated Weekly KPI Report",
+  "cat": [
+   "Data/BI",
+   "Automation"
+  ],
+  "lang": "Python",
+  "desc": "One command loads the week's files, cleans and checks them, calculates 7 KPIs and writes a report that says what is unusual. A bad week is refused whole.",
+  "tech": [
+   "pandas",
+   "SQL",
+   "SQLite",
+   "Excel"
+  ],
+  "date": "2026-12-27",
+  "metric": "3 weeks early",
+  "metricLabel": "flagged the 2018 delivery crisis before its peak, replaying real data"
+ },
+ {
+  "name": "cookie-cats-ab-test-decision",
+  "title": "Cookie Cats Launch Decision",
+  "cat": [
+   "Data/BI"
+  ],
+  "lang": "Python",
+  "feat": 3,
+  "kicker": "A/B test · decision memo",
+  "desc": "Should a mobile game move its first gate from level 30 to level 40? 90,189 players, a split check that failed and was accounted for, and a one-page memo a manager can act on.",
+  "tech": [
+   "pandas",
+   "SciPy",
+   "matplotlib",
+   "Excel"
+  ],
+  "date": "2026-12-27",
+  "metric": "Don't ship",
+  "metricLabel": "day-7 retention fell 0.82 points (p = 0.002)"
+ },
+ {
+  "name": "pagerpilot",
+  "title": "PagerPilot: AI On-Call Engineer",
+  "cat": [
+   "AI/ML",
+   "Full-Stack",
+   "Backend"
+  ],
+  "lang": "TypeScript",
+  "drop2": 4,
+  "viz": "pp",
+  "kicker": "AI SRE · MCP · Temporal · human approval",
+  "desc": "Alerts in, postmortem out. Claude investigates production incidents through MCP tools (Prometheus, Loki, GitHub, Sentry), proposes a rollback, restart, scale-out or flag flip, waits for approval in the dashboard or Slack, runs it, verifies recovery and writes the postmortem.",
+  "tech": [
+   "Claude",
+   "MCP",
+   "Temporal",
+   "Fastify",
+   "Next.js",
+   "React Flow",
+   "pgvector",
+   "Redis",
+   "Prometheus",
+   "Loki",
+   "Docker"
+  ],
+  "date": "2026-12-18",
+  "metric": "7 / 11",
+  "metricLabel": "MCP tools the investigating agent can see: only the read-only ones",
+  "highlights": [
+   "Alertmanager, Sentry and webhook alerts de-duplicated by fingerprint and grouped per service under a Postgres advisory lock, so an alert storm opens one incident",
+   "The agent works in hypotheses: every tool call is filed under the hypothesis it tests and streamed live to a timeline and a React Flow graph over SSE",
+   "Five MCP servers behind a gateway; while investigating, the agent only gets tools annotated read-only, so it can't restart anything while it looks",
+   "Autonomy policy: observe, suggest, or auto-run low-risk fixes. Rollbacks and flag flips are never low risk, whatever the model says",
+   "One Temporal workflow per incident: approval timeouts, single-attempt remediation, recovery verification against the alerts, escalation",
+   "Kill switch, per-incident halt, roles, signed Slack approvals, full audit log; structured postmortems and pgvector memory of past incidents",
+   "Demo environment with Prometheus, Alertmanager, Loki, Grafana and four chaos scenarios, each fixed by exactly one action"
+  ]
+ },
+ {
+  "name": "vaani",
+  "title": "Vaani: Multilingual Voice Agents",
+  "cat": [
+   "AI/ML",
+   "Full-Stack"
+  ],
+  "lang": "TypeScript",
+  "drop2": 5,
+  "viz": "va",
+  "kicker": "voice AI · real-time · Indian SMBs",
+  "desc": "AI phone agents that answer a business's number in Hindi, English or Hinglish: answer from its price list and FAQs, book into Google Calendar, confirm on WhatsApp and hand over to staff. Owners listen in live and take over with one click.",
+  "tech": [
+   "Claude",
+   "Twilio",
+   "Deepgram",
+   "ElevenLabs",
+   "Sarvam",
+   "Fastify",
+   "Next.js",
+   "pgvector",
+   "BullMQ",
+   "Razorpay"
+  ],
+  "date": "2026-12-18",
+  "metric": "3",
+  "metricLabel": "languages it follows the caller between, mid-call",
+  "highlights": [
+   "Real-time pipeline: Twilio Media Streams → Deepgram streaming STT → Claude (streaming, tool use) → ElevenLabs or Sarvam streaming TTS",
+   "Barge-in: when the caller talks over the agent, playback clears, the in-flight model request is aborted and the cut-off reply is marked",
+   "Per-agent tools: RAG over the business's knowledge base, calendar availability and booking, WhatsApp confirmation, transfer to a human",
+   "Live transcript, listen-in audio and one-click takeover where the owner's mic replaces the AI, then hand-back",
+   "Post-call analysis with structured outputs: summary, intent, sentiment, lead score, follow-ups, sent to a signed CRM webhook",
+   "Browser test calls, outbound reminders, prepaid per-minute billing with idempotent Razorpay webhooks, p50/p95 latency analytics"
+  ]
+ },
+ {
+  "name": "appforge",
+  "title": "AppForge: Prompt-to-App Builder",
+  "cat": [
+   "AI/ML",
+   "Full-Stack"
+  ],
+  "lang": "TypeScript",
+  "drop2": 6,
+  "viz": "af",
+  "kicker": "AI app builder · sandboxes · live preview",
+  "desc": "Describe an app, get a running React app with a live preview link. A Claude agent writes files inside an isolated Docker sandbox, reads type, build and browser errors and fixes them itself. Every run is a git checkpoint; one click deploys to Vercel or exports to GitHub.",
+  "tech": [
+   "Claude",
+   "Next.js",
+   "Fastify",
+   "BullMQ",
+   "Docker",
+   "gVisor",
+   "Monaco",
+   "xterm.js",
+   "Stripe"
+  ],
+  "date": "2026-12-18",
+  "metric": "7",
+  "metricLabel": "agent tools, with type and runtime errors fed back until the build is clean",
+  "highlights": [
+   "Workspace UI: chat, a Monaco editor with file tree, an xterm.js terminal and a live preview in resizable panels",
+   "Claude tool-use loop (write/read/list/delete files, run commands, read build errors, search docs) streamed to the browser over SSE",
+   "Self-healing: type errors, Vite compile errors and browser runtime errors from the preview iframe go back to the agent automatically",
+   "Warm pool of pre-booted sandbox containers; non-root, optional gVisor, dropped capabilities, CPU/memory/pids limits, npm-proxy-only egress",
+   "Wildcard preview gateway proxies HTTP and Vite HMR websockets and wakes idle sandboxes, so shared links always work",
+   "Every AI run and manual save is a git commit; token-metered credits with Stripe Checkout and prompt caching to keep runs cheap"
+  ]
+ },
+ {
+  "name": "CryptoPaymentGateway",
+  "title": "Crypto Payment Gateway",
+  "cat": [
+   "Fintech",
+   "Backend"
+  ],
+  "lang": "Rust",
+  "feat": 2,
+  "kicker": "Rust · Bitcoin · Solana",
+  "desc": "Non-custodial payment gateway: a fresh Bitcoin address per invoice, signed webhooks, and refunds as unsigned transactions the merchant signs in their own wallet. Also takes SOL. Test networks only.",
+  "tech": [
+   "Rust",
+   "Axum",
+   "PostgreSQL",
+   "Redis",
+   "Bitcoin Core",
+   "Solana",
+   "Docker"
+  ],
+  "date": "2026-12-17",
+  "metric": "0 keys held",
+  "metricLabel": "so the server can't move merchant funds",
+  "highlights": [
+   "Merchants give a watch-only descriptor; changing it needs the password, because it redirects every future payment",
+   "The watcher handles reorgs: a disconnected block sends its payments back to unconfirmed and invoices are recalculated",
+   "Invoice state comes from payment rows, the processed tip and the database clock, backed by property tests",
+   "Integration tests run a real Bitcoin node through payment, reorg, fee-bump and refund",
+   "Solana uses a second chain adapter and settles only on finalized blocks",
+   "Status: hardening is built, and its week-long signet run is still to do"
+  ]
+ },
+ {
+  "name": "fraudshield",
+  "title": "FraudShield",
+  "cat": [
+   "Fintech",
+   "AI/ML",
+   "Full-Stack"
+  ],
+  "lang": "Python",
+  "feat": 7,
+  "kicker": "fintech · real-time ML · SHAP",
+  "desc": "Scores transactions as they arrive and streams risky ones to analysts over WebSockets, each with a SHAP explanation. It ranks what to review; only an analyst decides what is fraud.",
+  "tech": [
+   "FastAPI",
+   "XGBoost",
+   "SHAP",
+   "scikit-learn",
+   "React",
+   "PostgreSQL",
+   "Celery"
+  ],
+  "date": "2026-12-17",
+  "metric": "0.78 recall",
+  "metricLabel": "at a 0.4% false-positive rate, on synthetic test data"
+ },
+ {
+  "name": "payrecon",
+  "title": "PayRecon",
+  "cat": [
+   "Fintech",
+   "AI/ML",
+   "Full-Stack"
+  ],
+  "lang": "Python",
+  "desc": "Multi-tenant app that reconciles a company's ledger against bank and gateway files, explains every mismatch, and flags unusual transactions with an Isolation Forest.",
+  "tech": [
+   "FastAPI",
+   "pandas",
+   "RapidFuzz",
+   "scikit-learn",
+   "React",
+   "PostgreSQL"
+  ],
+  "date": "2026-12-17",
+  "metric": "5 passes",
+  "metricLabel": "from exact to fuzzy, each with a confidence score"
+ },
+ {
+  "name": "creditwise",
+  "title": "CreditWise",
+  "cat": [
+   "Fintech",
+   "AI/ML",
+   "Full-Stack"
+  ],
+  "lang": "Python",
+  "desc": "Loan platform with customer, officer and admin portals: eligibility rules, a default-risk model with SHAP explanations, EMI schedules and test-mode Razorpay payments. A person makes every decision.",
+  "tech": [
+   "FastAPI",
+   "scikit-learn",
+   "SHAP",
+   "React",
+   "PostgreSQL",
+   "Razorpay"
+  ],
+  "date": "2026-12-17",
+  "metric": "0.893",
+  "metricLabel": "ROC AUC on held-out synthetic applicants"
+ },
+ {
+  "name": "Expense-Budget-Tracker-Automation",
+  "title": "Expense & Budget Tracker (Excel)",
+  "cat": [
+   "Data/BI",
+   "Automation"
+  ],
+  "lang": "Python",
+  "kicker": "excel · dashboards · automation",
+  "desc": "Bank and card statement CSVs in, a formula-driven Excel dashboard out. A month picker drives KPI cards, budget-vs-actual flags and charts; new rows categorize themselves with a LOOKUP/SEARCH formula; Python cleans, de-duplicates and verifies every number against Excel.",
+  "tech": [
+   "Excel",
+   "SUMIFS",
+   "INDEX/MATCH",
+   "Excel Tables",
+   "Conditional Formatting",
+   "Excel Charts",
+   "Data Validation",
+   "VBA",
+   "Python",
+   "openpyxl"
+  ],
+  "date": "2026-12-15",
+  "metric": "4,700 / 4,700",
+  "metricLabel": "values Excel calculated that match an independent Python check"
+ },
+ {
+  "name": "encore-ticket-booking",
+  "title": "Encore: Ticket Booking",
+  "cat": [
+   "Full-Stack",
+   "Backend"
+  ],
+  "lang": "Python",
+  "feat": 4,
+  "kicker": "full-stack · TDD · concurrency",
+  "desc": "Event ticket booking that can't oversell: seats are reserved with one conditional UPDATE, races are forced in tests, and every rule was written test-first (134 backend tests, 100% coverage on PostgreSQL).",
+  "tech": [
+   "FastAPI",
+   "PostgreSQL",
+   "Supabase",
+   "React 19",
+   "TypeScript",
+   "Alembic",
+   "pytest",
+   "Vitest"
+  ],
+  "date": "2026-12-13",
+  "metric": "30 → 5",
+  "metricLabel": "simultaneous requests for 5 seats → exactly 5 bookings"
+ },
+ {
+  "name": "AISupplyChainDisruptionAgent",
+  "title": "Supply Chain Disruption Agent",
+  "cat": [
+   "AI/ML",
+   "Full-Stack"
+  ],
+  "lang": "Python",
+  "feat": 5,
+  "kicker": "multi-agent · Monte Carlo · HITL",
+  "desc": "Seven-agent LangGraph pipeline that detects a disruption, prices the risk, simulates every mitigation, auto-executes safe plans and pauses risky ones for a planner, durably.",
+  "tech": [
+   "LangGraph",
+   "DeepSeek",
+   "FastAPI",
+   "Next.js",
+   "TimescaleDB",
+   "pgvector",
+   "Redis Streams"
+  ],
+  "date": "2026-11-18",
+  "metric": "10k",
+  "metricLabel": "Monte Carlo runs per disruption; fail-closed guardrails decide auto vs human"
+ },
+ {
+  "name": "DocuMind-RAG-Project",
+  "title": "DocuMind RAG",
+  "cat": [
+   "AI/ML",
+   "Full-Stack"
+  ],
+  "lang": "Python",
+  "feat": 6,
+  "kicker": "RAG · hybrid search · citations",
+  "desc": "Chat with your PDFs and get answers with clickable page citations. Dense + BM25 fused with RRF, cross-encoder reranking, and a server-side check that every cited page was actually retrieved.",
+  "tech": [
+   "Qdrant",
+   "FastAPI",
+   "Next.js",
+   "Ollama",
+   "DeepSeek",
+   "Docker"
+  ],
+  "date": "2026-11-18",
+  "metric": "0.888",
+  "metricLabel": "MRR with hybrid search + rerank (dense only: 0.852)"
+ },
+ {
+  "name": "ai-codebase-migration-agent",
+  "title": "Codebase Migration Agent",
+  "cat": [
+   "AI/ML",
+   "Automation"
+  ],
+  "lang": "Python",
+  "feat": 8,
+  "kicker": "agents · AST codemods · sandbox",
+  "desc": "Migrates Python 2 → 3 and CommonJS → ESM one dependency layer at a time: Tree-Sitter graph, codemods first, DeepSeek for judgement calls, Docker-sandboxed tests, a self-healing loop and stacked PRs.",
+  "tech": [
+   "LangGraph",
+   "Tree-sitter",
+   "LibCST",
+   "Docker",
+   "DeepSeek"
+  ],
+  "date": "2026-09-18",
+  "metric": "0 keys",
+  "metricLabel": "needed for the dry-run preview: see the diff before any LLM call"
+ },
+ {
+  "name": "ai-clinical-operations-coordinator",
+  "title": "Clinical Operations Coordinator",
+  "cat": [
+   "AI/ML",
+   "Backend"
+  ],
+  "lang": "Python",
+  "feat": 9,
+  "kicker": "healthcare AI · PHI safety · audit",
+  "desc": "Non-diagnostic hospital-admin assistant: identifiers masked before any LLM call (and the call blocked if one slips through), clinician approval queue, RBAC, hash-chained audit, FHIR R4 + HL7 v2.",
+  "tech": [
+   "FastAPI",
+   "Hugging Face",
+   "Claude",
+   "Ollama",
+   "FHIR",
+   "HL7",
+   "RAG"
+  ],
+  "date": "2026-09-18",
+  "metric": "3",
+  "metricLabel": "local Hugging Face models: no patient data leaves the machine"
+ },
+ {
+  "name": "deepflow",
+  "title": "DeepFlow",
+  "cat": [
+   "AI/ML",
+   "Full-Stack"
+  ],
+  "lang": "TypeScript",
+  "kicker": "workflow builder · agents · RAG",
+  "desc": "AI-native n8n-style builder: drag LLM, tool-using agent, RAG and human-approval nodes onto a canvas, or describe the workflow in English and let Copilot draft a validated graph.",
+  "tech": [
+   "Next.js",
+   "React Flow",
+   "Express",
+   "BullMQ",
+   "pgvector",
+   "DeepSeek"
+  ],
+  "date": "2026-09-18",
+  "metric": "9",
+  "metricLabel": "node types, one queue job each, cycles rejected at save time"
+ },
+ {
+  "name": "Feature-Flag-System",
+  "cat": [
+   "Backend"
+  ],
+  "lang": "TypeScript",
+  "desc": "Feature flag service for toggling functionality safely, without redeploying.",
+  "tech": [
+   "TypeScript",
+   "Node.js"
+  ],
+  "date": "2026-09-18"
+ },
+ {
+  "name": "Food-delivery-logistics-platform",
+  "cat": [
+   "Full-Stack",
+   "Backend"
+  ],
+  "lang": "TypeScript",
+  "desc": "Swiggy/Uber-Eats-style delivery platform: real order state machine, Redis GEO courier dispatch, live GPS over WebSockets, async event bus.",
+  "tech": [
+   "NestJS",
+   "Next.js",
+   "PostgreSQL",
+   "Redis",
+   "RabbitMQ"
+  ],
+  "date": "2026-09-18"
+ },
+ {
+  "name": "AI-powered-Quality-Management-System",
+  "cat": [
+   "AI/ML",
+   "Full-Stack"
+  ],
+  "lang": "Java",
+  "desc": "Manufacturing QMS: batches, inspections, defects, CAPA workflow, plus Claude/DeepSeek-backed root-cause analysis with ML anomaly detection.",
+  "tech": [
+   "Spring Boot",
+   "React",
+   "PostgreSQL",
+   "Kafka",
+   "Python"
+  ],
+  "date": "2026-09-18"
+ },
+ {
+  "name": "EcommercePlatform",
+  "cat": [
+   "Backend",
+   "Full-Stack"
+  ],
+  "lang": "Java",
+  "desc": "Spring Boot microservices e-commerce platform: API gateway plus auth, product, order, payment and notification services, a Next.js storefront.",
+  "tech": [
+   "Spring Boot",
+   "Next.js",
+   "Docker Compose",
+   "Microservices",
+   "CI"
+  ],
+  "date": "2026-09-13",
+  "metric": "320 → 45 ms",
+  "metricLabel": "catalog query time"
+ },
+ {
+  "name": "ProjectManagementWebsite",
+  "cat": [
+   "AI/ML",
+   "Full-Stack"
+  ],
+  "lang": "Python",
+  "desc": "AI-powered project management platform (Jira/Notion-style): Next.js + GraphQL kanban boards, real-time notifications, role-based team workspaces.",
+  "tech": [
+   "Next.js",
+   "GraphQL",
+   "FastAPI",
+   "PostgreSQL",
+   "Redis",
+   "Celery"
+  ],
+  "date": "2026-09-08"
+ },
+ {
+  "name": "MultiAgentResearchAssistant",
+  "cat": [
+   "AI/ML",
+   "Backend"
+  ],
+  "lang": "Python",
+  "desc": "Four LangGraph agents (researcher, summarizer, fact-checker, report writer) behind FastAPI, streaming progress to a React dashboard over SSE.",
+  "tech": [
+   "LangGraph",
+   "FastAPI",
+   "React",
+   "PostgreSQL",
+   "Celery",
+   "Docker"
+  ],
+  "date": "2026-09-06",
+  "metric": "~60%",
+  "metricLabel": "less manual research time"
+ },
+ {
+  "name": "ResumeAnalyzer",
+  "cat": [
+   "AI/ML",
+   "Full-Stack"
+  ],
+  "lang": "Python",
+  "desc": "AI resume analyzer and career coach: a 6-step LangGraph pipeline extracts skills, finds gaps for 8 target roles via RAG over ChromaDB.",
+  "tech": [
+   "LangGraph",
+   "RAG",
+   "ChromaDB",
+   "FastAPI",
+   "React/TS"
+  ],
+  "date": "2026-09-06"
+ },
+ {
+  "name": "Hybrid-SLM-LLM-Router",
+  "cat": [
+   "AI/ML"
+  ],
+  "lang": "Python",
+  "desc": "Answers most queries with a local 3B model (Ollama), escalating only low-confidence ones to a large model (Groq) — with a cost/accuracy ledger.",
+  "tech": [
+   "Ollama",
+   "Groq",
+   "Python"
+  ],
+  "date": "2026-09-05",
+  "metric": "3B → 120B",
+  "metricLabel": "escalate only on low confidence"
+ },
+ {
+  "name": "TaskPilot",
+  "cat": [
+   "AI/ML",
+   "Automation"
+  ],
+  "lang": "Python",
+  "desc": "Autonomous LangGraph agent that plans, acts, and pauses for human approval before risky steps, with dry-run previews and an audit trail.",
+  "tech": [
+   "LangGraph",
+   "MCP",
+   "SQLite"
+  ],
+  "date": "2026-09-05"
+ },
+ {
+  "name": "Government-Gazette-Intelligence-Agent",
+  "cat": [
+   "AI/ML"
+  ],
+  "lang": "Python",
+  "desc": "Multi-agent system that scrapes, OCRs and extracts Indian state/national gazettes, then answers questions with verified citations.",
+  "tech": [
+   "FastAPI",
+   "DeepSeek",
+   "Tesseract OCR",
+   "Hindi+English"
+  ],
+  "date": "2026-09-03",
+  "metric": "7 + 1",
+  "metricLabel": "specialist agents + supervisor"
+ },
+ {
+  "name": "RealTimeChatAPI",
+  "cat": [
+   "Full-Stack",
+   "Backend"
+  ],
+  "lang": "JavaScript",
+  "desc": "Room-based real-time chat on WebSockets with live online/offline presence tracking.",
+  "tech": [
+   "FastAPI",
+   "WebSockets",
+   "React",
+   "Vite"
+  ],
+  "date": "2026-08-20"
+ },
+ {
+  "name": "DilligentExpenseTrackerAssignment",
+  "cat": [
+   "Full-Stack"
+  ],
+  "lang": "TypeScript",
+  "desc": "Expense tracker API with filtering, search, pagination, category totals, monthly summaries and CSV export.",
+  "tech": [
+   "FastAPI",
+   "Next.js",
+   "pytest",
+   "Docker"
+  ],
+  "date": "2026-08-01"
+ },
+ {
+  "name": "GSTautomation",
+  "cat": [
+   "Automation",
+   "AI/ML"
+  ],
+  "lang": "Python",
+  "desc": "Streamlit app that looks up GSTIN details on India's GST portal, auto-solving CAPTCHAs with multi-engine OCR and a Whisper audio fallback.",
+  "tech": [
+   "Streamlit",
+   "OCR",
+   "Whisper",
+   "Excel batch"
+  ],
+  "date": "2026-07-10"
+ },
+ {
+  "name": "GSTCalculation",
+  "cat": [
+   "Automation"
+  ],
+  "lang": "Python",
+  "desc": "Earlier single-file version of the GST lookup tool: Playwright + ddddocr CAPTCHA solving in Streamlit.",
+  "tech": [
+   "Playwright",
+   "ddddocr",
+   "Streamlit"
+  ],
+  "date": "2026-06-19"
+ },
+ {
+  "name": "Platinumrx",
+  "cat": [
+   "QA"
+  ],
+  "lang": "TypeScript",
+  "desc": "QA automation suite: 32 tests across login, products, cart, checkout and REST APIs, Page Object Model, cross-browser, CI.",
+  "tech": [
+   "Playwright",
+   "TypeScript",
+   "GitHub Actions"
+  ],
+  "date": "2026-01-05"
+ },
+ {
+  "name": "LegalCasesProject",
+  "cat": [
+   "Full-Stack"
+  ],
+  "lang": "JavaScript",
+  "desc": "Case and hearing management portal with case CRUD, hearing scheduling, notes, documents and a dashboard.",
+  "tech": [
+   "Django REST",
+   "React"
+  ],
+  "date": "2025-11-30"
+ },
+ {
+  "name": "HealthWebsite",
+  "cat": [
+   "Full-Stack"
+  ],
+  "lang": "JavaScript",
+  "desc": "Doctor appointment booking system with patient, doctor and admin roles, plus a doctor-approval workflow.",
+  "tech": [
+   "React",
+   "Tailwind",
+   "Node/Express",
+   "MongoDB",
+   "JWT"
+  ],
+  "date": "2025-11-10"
+ },
+ {
+  "name": "healtheaseweebsiter",
+  "cat": [
+   "AI/ML",
+   "Full-Stack"
+  ],
+  "lang": "EJS",
+  "desc": "Health portal with Passport login, a GPT-powered medical-query assistant, appointment booking and Socket.io chat rooms.",
+  "tech": [
+   "Express",
+   "EJS",
+   "Passport",
+   "GPT",
+   "Socket.io"
+  ],
+  "date": "2025-11-10"
+ },
+ {
+  "name": "SlotSwapper",
+  "cat": [
+   "Full-Stack"
+  ],
+  "lang": "JavaScript",
+  "desc": "Peer-to-peer time-slot swapping app: mark slots swappable, browse a marketplace, send swap requests that update both calendars.",
+  "tech": [
+   "React 18",
+   "Zustand",
+   "Node/Express",
+   "JWT"
+  ],
+  "date": "2025-11-06"
+ }
+]

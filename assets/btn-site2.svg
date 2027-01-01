@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="203" height="38" viewBox="0 0 203 38" role="img" aria-label="interactive portfolio ↗"><title>interactive portfolio ↗</title><style>@font-face{font-family:PlexMono;font-weight:400;src:url(data:font/woff2;base64,d09GMgABAAAAAARIAA4AAAAAB1QAAAP1AAIBRwAAAAAAAAAAAAAAAAAAAAAAAAAAGhYbIBwwBmAAgQQREAqIKIZgATYCJAMgCyAABCAFBgcgG3kFUZQMzjKAnwmZ3Au70IgVOxoHX1KNTvse2XAtpGAtM/tAZdYoNLAmxRaNrrOVvhWq+n6sq/6lsEhGVDttrYialXUTGwuehBs+OgEbGPp/wJvk35+qGefDliUg8v7PGp6L9UIdYwJVsFeRsbHcKzflggWsw6hutTXmCY4yy4R4Rz6BYAxQooyLYGhNBnSiMjigkzY0IQAQDO2qwGLSi3udPGYYZLz1HjcCMvCkVe3yoBXAU99aDOA6ns0DtKW+35khfGeeYaFhiWILuPryyJiFpJC1vb5CQ2VthGKBQLWZS0yyUUHKHFY4ztftS6Kw+rb01tcAgw0zyhjjTNheLwRgpfszI3yv0Hs77bDdVpttstEG6z8RkJebuXqHpnRsQCRpErkxPANyA5CfXZln57UWM1FaeeTORO5GePwExslzEdEz8XE4MvxLwrUMfMSHhQCaHSQEzX6CBV+ZafP1u3dJux8YAn3ab14+jpCpHMD93kIgs2h2EEFeXG3YFsDCrSsnAJy8epu0ByuNJ3ywBb8foOx16WNde09du+MmLEZk9hAwtATTFjZUOITQ7MNcdRDAgUEwJ9wWugmvkRz4WgJk8/HL55eZFmZnB7Bw5sIRYKaHg/f5fK4YodmBf8j6exIgABSbseDCDO5640Hy4OjFswuLgOwOuCuiTLgQQKZC+2GEyGovIT2I00ncbtJtLEbuBEc/8UDpT2MU/qNypoIP09VIrD3tWs0g4/gRtc2/W+tkRTXu1fFpPwu7DulqS9Oo8hoyKzzyOOcIjaywIL5oEYhIk6ugVZnRVyTK7NuqcuY36rvLHL+C0tKq3AHe4hxPTrF3Ql6dorJ5Qd9eCqgjTZ58sSq7j0ic01ekcuXX1znyW+WZXRsLZiTleBfvy6vTVzbv7ztEbn2ePXHxoJyORSRHrVGCTXFs2gV6YUhdg6z1KH245SF9+G3XOdCPz72SEJVwJfdKnqu+NO0SxTeO0QtgVpzpdoZyO87QC9CHszi4MWOKQ1nW3gN66C0itYi2Jb1sdCYPgFLS4MpvU2X2EYsy+wbQvQaW+4rEmX3a6qnCanboHEKgUE5AD9bi4Kp7Du85ZOmsWRkcnBu4NMtTRmVwqDxCUqn/tahSLqWoWv4Dg2L9tPX0wxz+Xw9Vaiy9lQ6z7O1OugiUrQ2yOt0ROiuFpiw0nvtCv0zjFfDnQlZt0PyR86j+DhdYSJPSKbw0S6I2m0Nms1rCSPkpNJ8IAEFFPePkIl/PyLb/ToT9CMBvuOYuAH/dzfshrWliKusrgIECoZ3/vwHUPaQprkpIuV/KA1nAEQcFrSEs+pDryaiQVBqESYejznRSV8uyZhy0QQIAAA==) format('woff2');font-display:swap}
+.m,.mb{font-family:PlexMono,ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}.mb{font-weight:600}
+.s,.sb,.b{font-family:PlexSans,'Segoe UI',system-ui,Helvetica,Arial,sans-serif}.sb{font-weight:600}.b{font-weight:700}
+@keyframes pulse{0%{opacity:.6;transform:scale(1)}80%,100%{opacity:0;transform:scale(2.8)}}
+@keyframes show{to{opacity:1}}
+@keyframes twinkle{50%{opacity:.25}}
+@keyframes d1{50%{transform:translate(16px,10px)}}
+@keyframes d2{50%{transform:translate(-14px,12px)}}
+@keyframes flow{to{stroke-dashoffset:-20}}
+@keyframes grow{from{transform:scaleX(0)}}
+@keyframes blink{50%{opacity:0}}
+.pulse{animation:pulse 2.4s ease-out infinite;transform-box:fill-box;transform-origin:center}
+.show{opacity:0;animation:show .5s ease-out forwards}.tw{animation:twinkle 4s ease-in-out infinite}
+.d1{animation:d1 17s ease-in-out infinite}.d2{animation:d2 21s ease-in-out infinite}
+.flow{stroke-dasharray:5 5;animation:flow 1s linear infinite}
+.grow{transform-box:fill-box;transform-origin:left;animation:grow 1.4s cubic-bezier(.16,1,.3,1) both}
+.blink{animation:blink 1s steps(1) infinite}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}.show,.keep{opacity:1!important}.alt{opacity:0!important}}</style><rect x="0.5" y="0.5" width="202" height="37" rx="9" fill="#15180f" stroke="#33392a" /><text x="101.5" y="23.5" class="m" font-size="12.5" fill="#eef0e4" text-anchor="middle" >interactive portfolio ↗</text></svg>

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="150" height="38" viewBox="0 0 150 38" role="img" aria-label="live portfolio →"><title>live portfolio →</title><style>@font-face{font-family:PlexMono;font-weight:600;src:url(data:font/woff2;base64,d09GMgABAAAAAAN8AA4AAAAABfgAAAMqAAIBRwAAAAAAAAAAAAAAAAAAAAAAAAAAGhYbIBwwBmAAdBEQCoVkhG4BNgIkAxoLGgAEIAUGByAbcQRRlAzKYIAvDrIhw9ukpZPbVG1+s3LpvYXcP7qk8TJMmHwWRGkre6Q9kp5h7/+NCDJSRrhnYMi5cqIUKXPqRRXOn4LwhTcxLl9MFAciwnnXBbc5gSEy88JA+h8g3Pv8X07vA920sw9CNxctG81BPy2RwDfgmJiOZT0/SgMNKNDUjXlUiQc69rtKygACpAEACkFhEAQwlFGB9Ow9cCRxPIAwDAAEMDSkMVrzubwZli2gYsErFlGhB4SeGosdREAFnIEBGZPJjJVW8YSysUREaZQGBPABAPp1H+QL+Ml9urBGGnoiuYAAKE/dAXw0oKDAPDTC4jH10iw0Hj6zmMsClrCMFaxK7gvDwMft4Iv5TjfhuKMOO+SgA4MAvydo4hiyiIVhmQCkAVAEZAA/QNoAAB78aXFBhSBoWeKGwgxj8jIKR1seKnNa8AaErH8nbOr1FIi9san3BqPWX8YHL0DWv42x2kjQs/fwkbUcFVNI84NLkfVXT3RdwO7NFBrpe9EYG4mA1/cL3rrXoI12KLL+zczfmykWtxWxCd4am28mCMGj+eQMhXQc7+LZuig9eJPeSK2J2PkWJttRo9BjxqAnzsjJdRGzMJI+qtCZk5ttQneeInAHOBVOF7fSFSgQWMz5fKePU2qVNmDb9vK71H5hazh83GApuDB285nhPxNtO3oA/WdOWq+45SwWqOVMwaa76rqqvkpuumbACEWARqYFFPQZxP9r7a856dQpd0ufmfPUC47ft1B9RwMdJgrcAW6l03lxNxcP26zFOc4QS7nJ5fWkeYhjmscAeup1hfDBfU12eZit89Kq/X7nnIs9uT2/MAmvXvcz2dbus2XYSNks/254rj2Z/jP7rescYGd83oaaNpG5vcHq8Rk2AzcAGNI/kHDiBl0Na9hf3Xb45F62Lwt4d6y3+L/a3Y81bmnrEwf4VcGgz/emRzIj/ryIp98al/xDPn8GAAGU9Dm098a80syO/+L0d4Cv6eFHAN8mDblEWWhWA9VfIIECQMCT/3+gxlJGmhqIAK8QNRYfaEM3ptOXpvRiAPWoTRkCpFHrfQONjaIZFe5pLEoAAA==) format('woff2');font-display:swap}
+.m,.mb{font-family:PlexMono,ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}.mb{font-weight:600}
+.s,.sb,.b{font-family:PlexSans,'Segoe UI',system-ui,Helvetica,Arial,sans-serif}.sb{font-weight:600}.b{font-weight:700}
+@keyframes pulse{0%{opacity:.6;transform:scale(1)}80%,100%{opacity:0;transform:scale(2.8)}}
+@keyframes show{to{opacity:1}}
+@keyframes twinkle{50%{opacity:.25}}
+@keyframes d1{50%{transform:translate(16px,10px)}}
+@keyframes d2{50%{transform:translate(-14px,12px)}}
+@keyframes flow{to{stroke-dashoffset:-20}}
+@keyframes grow{from{transform:scaleX(0)}}
+@keyframes blink{50%{opacity:0}}
+.pulse{animation:pulse 2.4s ease-out infinite;transform-box:fill-box;transform-origin:center}
+.show{opacity:0;animation:show .5s ease-out forwards}.tw{animation:twinkle 4s ease-in-out infinite}
+.d1{animation:d1 17s ease-in-out infinite}.d2{animation:d2 21s ease-in-out infinite}
+.flow{stroke-dasharray:5 5;animation:flow 1s linear infinite}
+.grow{transform-box:fill-box;transform-origin:left;animation:grow 1.4s cubic-bezier(.16,1,.3,1) both}
+.blink{animation:blink 1s steps(1) infinite}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}.show,.keep{opacity:1!important}.alt{opacity:0!important}}</style><rect x="0.5" y="0.5" width="149" height="37" rx="9" fill="#ffb454" /><text x="75" y="23.5" class="mb" font-size="12.5" fill="#171200" text-anchor="middle" >live portfolio →</text></svg>

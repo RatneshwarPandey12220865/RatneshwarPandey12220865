@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="113" height="38" viewBox="0 0 113 38" role="img" aria-label="back to top"><title>back to top</title><style>@font-face{font-family:PlexMono;font-weight:400;src:url(data:font/woff2;base64,d09GMgABAAAAAAMgAA4AAAAABXgAAALNAAIBRwAAAAAAAAAAAAAAAAAAAAAAAAAAGhYbIBwwBmAAVBEQCoUUhEIBNgIkAxQLFAAEIAUGByAbHwQgngm2zYLtK7JVsYp8LHie1/s69yWjvJHWf0RnKZdqAZZktRXEtHyFRRWuBgPAA8qJ0pSXmqGmbuoH1mOX1XnAXWAZ/WVj4QLL1sDMSuytwfnmBVSK6TahI/FbTl3WAxDAHQBQCApXBAEsOtIZKa+st3HFBPgvABDAIp5EDMl3/oNnThpD5zEDp4yjs5xg3FQ9ZANOoFapHkAd7ZR+5EuGq5vSTm5OyuDkgACTakobHFKMgymG+/9JvCniJ6OUqU5XHRiAgsX6YyDQpHjYHVcUJg4GM5oJTPma7WBgATKed94iEnC4YOCKhTcu/+UFgBsAvoAGHoE4AAATxBUKQWgw1NPHN8zTf8/o77HqfGdr7z1r1QNZ+FBrWXjHWnUvvnHLhatX9er7KM2g1RfPJNIpw4Lr/bXSD11ecC3XzcLqvvqhGHiAP3pyLyzYd+rYwFUPHgxUHkqdlPrtbXjp7Pahc5eL/sOkhoP3Br3s3l3bPa1eNtYdBJIF94xuk6WHwX0e4srqDTxOKoYlevUeEY3GUpr3SfPLnNxrU4ta+rfVVI9omDouLedHXnpJdGr3zQEdP0T1HtW7tWN1ZXhml8Qepf5dx1WXREUGRK+g3+PmdDOl/9j+o9YuWBAQR44x7ea7uZX1dmWPaHX4m563/en2lbl/KdDZ3SLzKjoPLijoMjivsmtEVl3fEvvjw+K45LBhPWNCe4TG9JwWnl6WlLNs8IAyRjxuvmv2tPdsG3T/8rucwZd0j+YzzcTpzG4R+ZVdBhUWdBlMUapllpjBBYVdBuUyystamuxaOxplvJF+RrP9UdBRUP2DirzMkvTaveUL2pe3X95w/HX56zmvywFAACVV5rNV+nvlf3XVxguAZx7VVwGe923aQdT/bFWongBuKAAETPn3FlQPomivChEwJKoHDqCU/tiMpF4UMsZMtlrQzhi0/T/yEQIAAAA=) format('woff2');font-display:swap}
+.m,.mb{font-family:PlexMono,ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}.mb{font-weight:600}
+.s,.sb,.b{font-family:PlexSans,'Segoe UI',system-ui,Helvetica,Arial,sans-serif}.sb{font-weight:600}.b{font-weight:700}
+@keyframes pulse{0%{opacity:.6;transform:scale(1)}80%,100%{opacity:0;transform:scale(2.8)}}
+@keyframes show{to{opacity:1}}
+@keyframes twinkle{50%{opacity:.25}}
+@keyframes d1{50%{transform:translate(16px,10px)}}
+@keyframes d2{50%{transform:translate(-14px,12px)}}
+@keyframes flow{to{stroke-dashoffset:-20}}
+@keyframes grow{from{transform:scaleX(0)}}
+@keyframes blink{50%{opacity:0}}
+.pulse{animation:pulse 2.4s ease-out infinite;transform-box:fill-box;transform-origin:center}
+.show{opacity:0;animation:show .5s ease-out forwards}.tw{animation:twinkle 4s ease-in-out infinite}
+.d1{animation:d1 17s ease-in-out infinite}.d2{animation:d2 21s ease-in-out infinite}
+.flow{stroke-dasharray:5 5;animation:flow 1s linear infinite}
+.grow{transform-box:fill-box;transform-origin:left;animation:grow 1.4s cubic-bezier(.16,1,.3,1) both}
+.blink{animation:blink 1s steps(1) infinite}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}.show,.keep{opacity:1!important}.alt{opacity:0!important}}</style><rect x="0.5" y="0.5" width="112" height="37" rx="9" fill="#15180f" stroke="#33392a" /><text x="56.5" y="23.5" class="m" font-size="12.5" fill="#eef0e4" text-anchor="middle" >back to top</text></svg>

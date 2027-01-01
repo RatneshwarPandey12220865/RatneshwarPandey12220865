@@ -1,368 +1,736 @@
-"""Generate the theme-aware SVG assets used by the profile README.
+"""Build the profile README and its graphics in the style of the portfolio site.
 
-Every SVG carries its own light palette plus a prefers-color-scheme: dark
-override, so one file matches both GitHub themes. Run:  python build_assets.py
+    pip install fonttools brotli
+    node sync_projects.mjs ../ratneshwarpandey12220865.github.io/index.html   # refresh projects.json
+    python build_assets.py                                                    # writes assets/*.svg and README.md
+
+GitHub removes CSS and scripts from a README, so each block is an SVG. It carries its own styles, its
+animation and the few letters of IBM Plex it needs. Most blocks have a second version for phones (-m).
 """
+import base64
+import html
+import io
+import json
+import math
+import random
+from collections import Counter
 from pathlib import Path
-from html import escape
 
-OUT = Path(__file__).resolve().parent  # the SVGs live next to README.md
+from fontTools import subset
+from fontTools.ttLib import TTFont
 
-DISPLAY = "'Bricolage Grotesque','Segoe UI Variable Display','Segoe UI','Helvetica Neue',Arial,sans-serif"
-BODY = "'IBM Plex Sans','Segoe UI','Helvetica Neue',Arial,sans-serif"
-MONO = "'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace"
+ROOT = Path(__file__).resolve().parent
+OUT = ROOT / "assets"
+USER = "RatneshwarPandey12220865"
+SITE = "https://ratneshwarpandey12220865.github.io/"
+MAIL = "pandeyratneshwar1@gmail.com"
+LINKEDIN = "https://www.linkedin.com/in/ratneshwar-pandey-a91bb5244"
+P = json.loads((ROOT / "projects.json").read_text(encoding="utf-8"))
+BY = {p["name"]: p for p in P}
+N = len(P)
+AI = sum("AI/ML" in p["cat"] for p in P)
+LANGS = Counter(p["lang"] for p in P)
 
-STYLE = f"""
-<style>
-.bg{{fill:#F2F4F7}} .sf{{fill:#FFFFFF}} .s2{{fill:#E8ECF1}} .ln{{stroke:#D3DAE3}} .lnf{{fill:#D3DAE3}}
-.ink{{fill:#10161D}} .mu{{fill:#566271}} .ac{{fill:#0A66C2}} .acs{{fill:#DCEAF8}} .acst{{stroke:#0A66C2}}
-.mk{{fill:#C98A0B}} .mks{{fill:#FCEFC9}} .mkst{{stroke:#C98A0B}} .ok{{fill:#1F8A4C}} .onac{{fill:#FFFFFF}}
-.d{{font-family:{DISPLAY}}} .b{{font-family:{BODY}}} .m{{font-family:{MONO}}}
-.flow{{stroke-dasharray:4 4;animation:flow .7s linear infinite}}
-.pulse{{animation:pulse 2.4s ease-out infinite;transform-origin:center;transform-box:fill-box}}
-.qa{{opacity:0;animation:qa 18s linear infinite}} .q2{{animation-delay:6s}} .q3{{animation-delay:12s}}
-@keyframes qa{{0%{{opacity:0}}2%,31%{{opacity:1}}33.3%,100%{{opacity:0}}}}
-@keyframes flow{{to{{stroke-dashoffset:-16}}}}
-@keyframes pulse{{0%{{opacity:.55;transform:scale(1)}}80%,100%{{opacity:0;transform:scale(2.6)}}}}
-@media (prefers-color-scheme:dark){{
- .bg{{fill:#0C1117}} .sf{{fill:#131A22}} .s2{{fill:#1A232D}} .ln{{stroke:#26323F}} .lnf{{fill:#26323F}}
- .ink{{fill:#E4EAF0}} .mu{{fill:#8E9BAA}} .ac{{fill:#58A2EE}} .acs{{fill:#132B44}} .acst{{stroke:#58A2EE}}
- .mk{{fill:#F2B84B}} .mks{{fill:#3A2E12}} .mkst{{stroke:#F2B84B}} .ok{{fill:#44BD78}} .onac{{fill:#06101C}}
-}}
-@media (prefers-reduced-motion:reduce){{.flow,.pulse,.qa{{animation:none}}.q1{{opacity:1}}}}
-</style>"""
+W, HALF, M = 826, 413, 400  # full width, half width, phone width
 
-
-def svg(w, h, body, title):
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" '
-            f'role="img" aria-label="{escape(title)}"><title>{escape(title)}</title>{STYLE}{body}</svg>\n')
-
-
-def t(x, y, s, cls, size, weight=400, anchor="start", extra=""):
-    return (f'<text x="{x}" y="{y}" class="{cls}" font-size="{size}" font-weight="{weight}" '
-            f'text-anchor="{anchor}" {extra}>{escape(s)}</text>')
+# ------------------------------------------------------------------ colours and fonts, from the site
+BG, RAISED, RAISED2, WELL = "#0c0e0b", "#15180f", "#1c2016", "#0f110c"
+LINE, SOFT = "#33392a", "#22261a"
+TEXT, DIM, FAINT = "#eef0e4", "#a8ac98", "#7d826f"
+AMBER, CYAN, DANGER, OK = "#ffb454", "#7fe0c9", "#e0684f", "#8fbf6f"
+LANG_COLOR = {"TypeScript": CYAN, "JavaScript": AMBER, "Python": OK, "Java": DANGER, "EJS": "#c98f3f",
+              "Rust": "#d98a6a", "DAX": "#f2c811", "VBA": "#5fa777", "HCL": "#a48be0"}
+FACES = {"m": ("PlexMono", 400, "IBMPlexMono-Regular"), "mb": ("PlexMono", 600, "IBMPlexMono-SemiBold"),
+         "s": ("PlexSans", 400, "IBMPlexSans-Regular"), "sb": ("PlexSans", 600, "IBMPlexSans-SemiBold"),
+         "b": ("PlexSans", 700, "IBMPlexSans-Bold")}
+FONTS = {k: TTFont(ROOT / "fonts" / f"{f}.woff2") for k, (_, _, f) in FACES.items()}
+WIDTHS = {k: ({c: f["hmtx"][g][0] / f["head"].unitsPerEm for c, g in f.getBestCmap().items()}) for k, f in FONTS.items()}
+used = {k: set() for k in FACES}  # letters used by the SVG being drawn
+uid = 0
 
 
-def write(name, content):
-    (OUT / name).write_text(content, encoding="utf-8")
+def width(s, face, size):
+    return sum(WIDTHS[face].get(ord(c), 0.62) for c in s) * size
 
 
-def mono_w(s, size):  # monospace advance is ~0.6em
-    return len(s) * size * 0.6
+def wrap(s, face, size, room):
+    lines, cur = [], ""
+    for word in s.split():
+        trial = f"{cur} {word}".strip()
+        if cur and width(trial, face, size) > room:
+            lines.append(cur)
+            cur = word
+        else:
+            cur = trial
+    return lines + [cur]
 
 
-# ------------------------------------------------------------------ hero
-# The hero cycles through these: (question, answer lines, source repo).
-HERO_QA = [
-    ("Can an LLM be trusted with numbers?",
-     ["Only if it never calculates. The campaign analyst plans", "and explains, code does the maths: 40 of 50 new questions",
-      "right, against 17 of 50 for a no-LLM baseline."], "campaign-analyst"),
-    ("How do you stop AI emails making false claims?",
-     ["Check every sentence against the product documents.", "The B2B copilot blocked 15 of 17 false claims in testing,",
-      "and a person still approves every email."], "nba-copilot"),
-    ("What do late deliveries really cost?",
-     ["Only 6.8% of Olist's delivered orders were late, yet they", "drew 32.5% of all 1-2 star reviews. Start with Rio:",
-      "it accounts for 23% of the late orders."], "olist-delivery-experience-analysis"),
-]
+def t(x, y, s, face="s", size=13.5, fill=DIM, anchor="start", extra=""):
+    used[face].update(s)
+    return f'<text x="{x:g}" y="{y:g}" class="{face}" font-size="{size:g}" fill="{fill}" text-anchor="{anchor}" {extra}>{html.escape(s, quote=False)}</text>'
 
 
-def hero():
-    W, H = 1200, 440
-    b = [f'<rect x="0.5" y="0.5" width="{W-1}" height="{H-1}" rx="18" class="bg ln" stroke-width="1"/>']
-    # status pill
-    pill = "Open to full-time roles · Bhopal, India"
-    pw = mono_w(pill, 13) + 44
-    b.append(f'<rect x="48" y="44" width="{pw}" height="32" rx="16" class="sf ln" stroke-width="1"/>')
-    b.append('<circle cx="66" cy="60" r="4.5" class="ok pulse"/><circle cx="66" cy="60" r="4.5" class="ok"/>')
-    b.append(t(80, 64.5, pill, "ink m", 13, 500))
-    # name
-    b.append(t(44, 160, "Ratneshwar", "ink d", 86, 800, extra='letter-spacing="-3"'))
-    b.append(t(44, 242, "Pandey", "ac d", 86, 800, extra='letter-spacing="-3"'))
-    # lead with highlighter
-    b.append(f'<rect x="119" y="279" width="436" height="11" class="mks"/>')
-    b.append(t(48, 288, "I build", "mu b", 20, extra='textLength="64" lengthAdjust="spacingAndGlyphs"'))
-    b.append(t(121, 288, "multi-agent AI systems that cite their sources", "ink b", 20, 500,
-               extra='textLength="432" lengthAdjust="spacingAndGlyphs"'))
-    b.append(t(48, 318, "— and the data, full-stack and cloud plumbing that", "mu b", 20))
-    b.append(t(48, 348, "gets them to production.", "mu b", 20))
-    # facts
-    facts = [("LAST ROLE", "SWE Intern, KPMG"), ("DEGREE", "B.Tech CSE · 7.98"),
-             ("DSA", "700+ solved"), ("HACKATHON", "1st, Infineon")]
-    b.append(f'<line x1="48" y1="372" x2="592" y2="372" class="ln" stroke-width="1"/>')
-    for i, (k, v) in enumerate(facts):
-        x = 48 + i * 140
-        b.append(t(x, 396, k, "mu m", 11, 500, extra='letter-spacing="1"'))
-        b.append(t(x, 418, v, "ink b", 14.5, 500))
-
-    # agent card
-    cx, cy, cw, ch = 640, 40, 512, 360
-    b.append(f'<rect x="{cx}" y="{cy}" width="{cw}" height="{ch}" rx="14" class="sf ln" stroke-width="1"/>')
-    b.append(t(cx + 20, cy + 36, "Ask my portfolio", "ink d", 20, 700))
-    b.append(t(cx + cw - 20, cy + 35, "SUPERVISOR → INDEXES → CITATIONS", "mu m", 10.5, 500, "end", 'letter-spacing="0.8"'))
-    b.append(f'<rect x="{cx+20}" y="{cy+52}" width="{cw-110}" height="40" rx="9" class="bg ln" stroke-width="1"/>')
-    for i, (q, _, _) in enumerate(HERO_QA, 1):
-        b.append(f'<g class="qa q{i}">' + t(cx + 34, cy + 77, q, "ink b", 15) + '</g>')
-    b.append(f'<rect x="{cx+cw-82}" y="{cy+52}" width="62" height="40" rx="9" class="ac"/>')
-    b.append(t(cx + cw - 51, cy + 77, "Run", "onac b", 15, 600, "middle"))
-    # graph (site geometry scaled 0.86, offset)
-    gx, gy, s = cx + 20, cy + 106, 0.86
-    def R(x, y, w=96, h=34):
-        return x * s + gx, y * s + gy, w * s, h * s
-    nodes = [("question", 10, 68, "on"), ("supervisor", 118, 68, "on"), ("projects", 226, 14, "hit"),
-             ("stack", 226, 68, ""), ("profile", 226, 122, ""), ("citations", 334, 68, "on"), ("answer", 442, 68, "on")]
-    edges = [("M106 85 H118", True), ("M214 85 C220 85 220 31 226 31", True), ("M214 85 H226", False),
-             ("M214 85 C220 85 220 139 226 139", False), ("M322 31 C328 31 328 85 334 85", True),
-             ("M322 85 H334", False), ("M322 139 C328 139 328 85 334 85", False), ("M430 85 H442", True)]
-    b.append(f'<g transform="translate({gx} {gy}) scale({s})">')
-    for d, on in edges:
-        b.append(f'<path d="{d}" fill="none" stroke-width="1.6" class="{"acst flow" if on else "ln"}"/>')
-    for label, x, y, st in nodes:
-        fill = {"on": "acs", "hit": "mks", "": "sf"}[st]
-        stroke = {"on": "acst", "hit": "mkst", "": "ln"}[st]
-        b.append(f'<rect x="{x}" y="{y}" width="96" height="34" rx="7" class="{fill} {stroke}" stroke-width="1.3"/>')
-        b.append(t(x + 48, y + 21.5, label, ("ink" if st else "mu") + " m", 12, 500, "middle"))
-    b.append('</g>')
-    # answer
-    ay = cy + 262
-    b.append(t(cx + 20, ay, "GROUNDED ANSWER", "mu m", 10.5, 500, extra='letter-spacing="0.8"'))
-    for i, (_, lines, repo) in enumerate(HERO_QA, 1):
-        g = [t(cx + cw - 20, ay, repo, "ac m", 11, 600, "end")]
-        g += [t(cx + 20, ay + 24 + j * 21, ln, "ink b", 14.5) for j, ln in enumerate(lines)]
-        b.append(f'<g class="qa q{i}">' + "".join(g) + '</g>')
-    b.append(t(cx + 20, cy + ch + 26, "▶ Interactive portfolio — ratneshwarpandey12220865.github.io", "ac m", 13, 500))
-    write("hero.svg", svg(W, H, "".join(b), "Ratneshwar Pandey — builds multi-agent AI systems that cite their sources. Open to full-time roles."))
+def para(x, y, s, room, face="s", size=13.5, lead=20, fill=DIM, limit=None):
+    """Wrapped text. Returns the SVG and the baseline after the last line."""
+    lines = wrap(s, face, size, room)
+    if limit and len(lines) > limit:
+        raise ValueError(f"{len(lines)} lines, room for {limit}: {s[:60]}")
+    return "".join(t(x, y + i * lead, ln, face, size, fill) for i, ln in enumerate(lines)), y + len(lines) * lead
 
 
-# ------------------------------------------------------------------ section headers
-def section(name, title, sub):
-    W, H = 1200, 92
-    b = [t(0, 50, title, "ink d", 40, 750, extra='letter-spacing="-1"'),
-         t(0, 80, sub, "mu b", 16)]
-    write(f"section-{name}.svg", svg(W, H, "".join(b), f"{title} — {sub}"))
+def rect(x, y, w, h, r=0, fill="none", stroke=None, extra=""):
+    s = f' stroke="{stroke}"' if stroke else ""
+    return f'<rect x="{x:g}" y="{y:g}" width="{w:g}" height="{h:g}" rx="{r}" fill="{fill}"{s} {extra}/>'
+
+
+def face_css(key):
+    """The letters this SVG uses, as an embedded font."""
+    f = TTFont(ROOT / "fonts" / f"{FACES[key][2]}.woff2")
+    opt = subset.Options(flavor="woff2", layout_features=["kern"], hinting=False, desubroutinize=True, name_IDs=[])
+    sub = subset.Subsetter(opt)
+    sub.populate(text="".join(used[key]))
+    sub.subset(f)
+    buf = io.BytesIO()
+    f.flavor = "woff2"
+    f.save(buf)
+    fam, weight, _ = FACES[key]
+    return f"@font-face{{font-family:{fam};font-weight:{weight};src:url(data:font/woff2;base64,{base64.b64encode(buf.getvalue()).decode()}) format('woff2');font-display:swap}}"
+
+
+CSS = """
+.m,.mb{font-family:PlexMono,ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}.mb{font-weight:600}
+.s,.sb,.b{font-family:PlexSans,'Segoe UI',system-ui,Helvetica,Arial,sans-serif}.sb{font-weight:600}.b{font-weight:700}
+@keyframes pulse{0%{opacity:.6;transform:scale(1)}80%,100%{opacity:0;transform:scale(2.8)}}
+@keyframes show{to{opacity:1}}
+@keyframes twinkle{50%{opacity:.25}}
+@keyframes d1{50%{transform:translate(16px,10px)}}
+@keyframes d2{50%{transform:translate(-14px,12px)}}
+@keyframes flow{to{stroke-dashoffset:-20}}
+@keyframes grow{from{transform:scaleX(0)}}
+@keyframes blink{50%{opacity:0}}
+.pulse{animation:pulse 2.4s ease-out infinite;transform-box:fill-box;transform-origin:center}
+.show{opacity:0;animation:show .5s ease-out forwards}.tw{animation:twinkle 4s ease-in-out infinite}
+.d1{animation:d1 17s ease-in-out infinite}.d2{animation:d2 21s ease-in-out infinite}
+.flow{stroke-dasharray:5 5;animation:flow 1s linear infinite}
+.grow{transform-box:fill-box;transform-origin:left;animation:grow 1.4s cubic-bezier(.16,1,.3,1) both}
+.blink{animation:blink 1s steps(1) infinite}
+"""
+CALM = ("@media (prefers-reduced-motion:reduce){*{animation:none!important}.show,.keep{opacity:1!important}.alt{opacity:0!important}}")
+
+
+def save(name, w, h, body, title, css="", alt_bg=BG):
+    global used
+    fonts = "".join(face_css(k) for k in FACES if used[k])
+    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h:g}" viewBox="0 0 {w} {h:g}" role="img" '
+           f'aria-label="{html.escape(title)}"><title>{html.escape(title)}</title><style>{fonts}{CSS}{css}{CALM}</style>'
+           f'{rect(0, 0, w, h, 0, alt_bg) if alt_bg else ""}{body}</svg>\n')
+    (OUT / f"{name}.svg").write_text(svg, encoding="utf-8")
+    used = {k: set() for k in FACES}
+
+
+def both(fn, name, title, **kw):
+    """Draw a block for desktop and for phones."""
+    for w, suffix in ((W, ""), (M, "-m")):
+        h, body, css = fn(w, **kw)
+        save(name + suffix, w, h, body, title, css)
+
+
+def tag_row(x, y, room, tags, size=10.5, rows=1):
+    b, cx, row = "", x, 0
+    for tg in tags:
+        tw = width(tg, "m", size) + 14
+        if cx + tw > x + room:
+            row, cx = row + 1, x
+            if row >= rows:
+                break
+        b += rect(cx, y + row * 26, tw, 20, 5, RAISED2, SOFT) + t(cx + 7, y + row * 26 + 13.8, tg, "m", size, CYAN)
+        cx += tw + 6
+    return b
+
+
+def plain(s):
+    return html.unescape(s)
+
+
+SHORT = {
+    "campaign-analyst": "Ask a marketing question in plain English. The LLM plans and explains but never calculates: code does the maths, and every number in the reply is checked.",
+    "pagerpilot": "Alerts in, postmortem out. Claude investigates incidents through read-only MCP tools, proposes a fix, waits for approval, runs it and checks the recovery.",
+    "faultline": "Breaks an application's dependencies on purpose and measures what survives, then checks that the data is still correct.",
+    "nba-copilot": "Ranks business customers, picks which card to pitch and drafts the email. A checker blocks unsupported claims, and a person approves every email.",
+    "routeslip-ai-operations": "Six back-office workflows, from invoices to onboarding. Agents read, look up and draft; people decide on anything that books money, changes a record or sends an email.",
+    "switchyard-integration-agent": "Ask in one sentence and it works across a company's CRM, ERP, mail and chat, then drafts the emails and waits. Nothing is sent until a person approves it. The connected systems are simulated.",
+}
+
+
+def brief(p, limit=190):
+    """The first sentences of the site's description that fit a card."""
+    if p["name"] in SHORT:
+        return SHORT[p["name"]]
+    out = ""
+    for s in plain(p["desc"]).replace(". ", ".|").split("|"):
+        if out and len(out) + len(s) > limit:
+            break
+        out = f"{out} {s}".strip()
+    return out
+
+
+# ------------------------------------------------------------------ hero: top bar, headline, terminal, numbers
+TERMINAL = [("$", "whoami"), ("", "Ratneshwar Pandey — AI/ML, data + full-stack engineer"), ("$", "cat focus.txt"),
+            ("", "agents with guardrails, RAG with citations, test-driven backends"), ("$", "ls projects/ | wc -l"), ("", str(N)),
+            ("$", "git log -3 --format=%s"), ("new", "Switchyard: one ask, four systems"), ("new", "Marginalia: 348 checks, 0 leaks"),
+            ("new", "Faultline: breaks it first"), ("$", "echo $STATUS"), ("", "open to opportunities →")]
+
+
+def terminal(x, y, w):
+    size, lead, cy, at = 12, 21, y + 58, 0.5
+    b = ""
+    for kind, s in TERMINAL:
+        if kind == "$":
+            tw, dur = width(s, "m", size), 0.05 * len(s)
+            total = at + dur
+            cid = f"c{int(at * 100)}"
+            b += (f'<clipPath id="{cid}"><rect x="{x + 30}" y="{cy - 14}" width="{tw + 4:.0f}" height="20"><animate attributeName="width" '
+                  f'values="0;0;{tw + 4:.0f}" keyTimes="0;{at / total:.3f};1" dur="{total:.2f}s" fill="freeze"/></rect></clipPath>')
+            b += f'<g class="show" style="animation-delay:{at:.2f}s;animation-duration:.05s">{t(x + 16, cy, "$", "m", size, OK)}</g>'
+            b += f'<g clip-path="url(#{cid})">{t(x + 30, cy, s, "m", size, DIM)}</g>'
+            at, cy = total + 0.2, cy + lead
+            continue
+        pad = 40 if kind else 0
+        inner = ""
+        if kind:
+            inner = rect(x + 16, cy - 12, 33, 17, 4, RAISED2, SOFT) + t(x + 22, cy, kind, "m", 10.5, CYAN)
+        for ln in wrap(s, "m", size, w - 32 - pad):
+            inner += t(x + 16 + pad, cy, ln, "m", size, TEXT)
+            cy += lead
+        b += f'<g class="show" style="animation-delay:{at:.2f}s">{inner}</g>'
+        at += 0.25
+    b += f'<g class="show" style="animation-delay:{at:.2f}s">{rect(x + 16, cy - 12, 7, 15, 0, AMBER, extra='class="blink"')}</g>'
+    h = cy - y + 12
+    dots = "".join(f'<circle cx="{x + 17 + i * 16}" cy="{y + 17}" r="5" fill="{c}"/>' for i, c in enumerate((DANGER, "#e0b04f", OK)))
+    frame = (rect(x + .5, y + .5, w - 1, h, 12, "#15180f", LINE) + f'<path d="M{x + 1} {y + 34.5}H{x + w - 1}" stroke="{SOFT}"/>' + dots
+             + t(x + 66, y + 21, "whoami.sh", "m", 11, FAINT))
+    return frame + b, h
+
+
+def network(w, h, n):
+    """The drifting agent network behind the headline."""
+    rnd = random.Random(7)
+    b = ""
+    for cls in ("d1", "d2"):
+        pts = [(rnd.uniform(0, w), rnd.uniform(50, h), rnd.choice([AMBER, AMBER, AMBER, CYAN, OK]), rnd.uniform(1, 2.2)) for _ in range(n)]
+        g = ""
+        for i, a in enumerate(pts):
+            for c in pts[i + 1:]:
+                d = math.dist(a[:2], c[:2])
+                if d < 120:
+                    g += f'<path d="M{a[0]:.0f} {a[1]:.0f}L{c[0]:.0f} {c[1]:.0f}" stroke="{DIM}" stroke-opacity="{(1 - d / 120) * .3:.2f}"/>'
+        for i, (x, y, c, r) in enumerate(pts):
+            g += f'<circle class="tw" style="animation-delay:{-i * .37:.1f}s" cx="{x:.0f}" cy="{y:.0f}" r="{r:.1f}" fill="{c}"/>'
+        b += f'<g class="{cls}" opacity=".75">{g}</g>'
+    return b
+
+
+def hero(w):
+    small = w == M
+    pad = 20 if small else 28
+    b = (f'<defs><radialGradient id="a1" cx=".15" cy=".08" r=".6"><stop stop-color="{AMBER}" stop-opacity=".13"/><stop offset="1" stop-color="{AMBER}" stop-opacity="0"/></radialGradient>'
+         f'<radialGradient id="a2" cx=".95" cy=".1" r=".5"><stop stop-color="{CYAN}" stop-opacity=".1"/><stop offset="1" stop-color="{CYAN}" stop-opacity="0"/></radialGradient>'
+         f'<linearGradient id="sh" gradientUnits="userSpaceOnUse" x1="0" x2="420" y1="0" y2="70" spreadMethod="repeat"><stop stop-color="{AMBER}"/><stop offset=".3" stop-color="#ffd9a0"/>'
+         f'<stop offset=".55" stop-color="{AMBER}"/><stop offset=".8" stop-color="{CYAN}"/><stop offset="1" stop-color="{AMBER}"/>'
+         '<animateTransform attributeName="gradientTransform" type="translate" from="0" to="420" dur="8s" repeatCount="indefinite"/></linearGradient>'
+         f'<linearGradient id="ring" x1="0" y1="0" x2="1" y2="1"><stop stop-color="{AMBER}"/><stop offset=".55" stop-color="{CYAN}"/><stop offset="1" stop-color="{OK}"/>'
+         '<animateTransform attributeName="gradientTransform" type="rotate" from="0 .5 .5" to="360 .5 .5" dur="6s" repeatCount="indefinite"/></linearGradient>'
+         f'<pattern id="grid" width="56" height="56" patternUnits="userSpaceOnUse"><path d="M56 0H0V56" fill="none" stroke="{TEXT}" stroke-opacity=".035"/></pattern>'
+         '<clipPath id="av"><rect x="3" y="3" width="62" height="62" rx="13"/></clipPath></defs>')
+    # left column
+    col = w - 2 * pad if small else 462
+    y = 76
+    img = base64.b64encode((OUT / "avatar.jpg").read_bytes()).decode()
+    left = (f'<g transform="translate({pad} {y})">{rect(0, 0, 68, 68, 16, "url(#ring)")}{rect(2, 2, 64, 64, 14, BG)}'
+            f'<image href="data:image/jpeg;base64,{img}" x="3" y="3" width="62" height="62" clip-path="url(#av)"/></g>')
+    left += t(pad + 84, y + 24, "Ratneshwar Pandey", "mb", 14, TEXT)
+    left += t(pad + 84, y + 43, "AI/ML & full-stack engineer", "m", 12, DIM) + t(pad + 84, y + 60, "Bhopal, India", "m", 12, FAINT)
+    y += 88
+    pill = "open to full-time roles" if small else "open to full-time AI/ML, full-stack, backend & data roles"
+    pw = width(pill, "m", 11.5) + 38
+    left += rect(pad + .5, y + .5, pw, 27, 14, "#131a15", "#375a50") + f'<circle class="pulse" cx="{pad + 16}" cy="{y + 14}" r="3.5" fill="{CYAN}"/><circle cx="{pad + 16}" cy="{y + 14}" r="3.5" fill="{CYAN}"/>'
+    left += t(pad + 27, y + 18, pill, "m", 11.5, CYAN)
+    hs, hl = (29, 35) if small else (35, 41)
+    y += 27 + hl + 8
+    for s, fill in (("I ship AI systems that show their work —", TEXT), ("agents with guardrails, RAG with citations, apps that can’t oversell.", "url(#sh)")):
+        for ln in wrap(s, "b", hs, col):
+            left += t(pad, y, ln, "b", hs, fill, extra='letter-spacing="-.4"')
+            y += hl
+    sub = (f"{N} shipped projects in the last 14 months across FastAPI, Next.js, Spring Boot, Rust, Spark and Power BI. "
+           "Real models wired into workflows with tests, guardrails and a human in the loop.")
+    s, y = para(pad, y + 2, sub, col, "s", 14.5, 23)
+    left += s
+    # terminal: beside the text, or under it on a phone
+    if small:
+        term, th = terminal(pad, y + 4, w - 2 * pad)
+        end = y + th + 30
+    else:
+        _, th = terminal(0, 0, 286)
+        term, _ = terminal(w - pad - 286, 76 + (y - 76 - th) / 2, 286)
+        end = y + 22
+    top = (rect(0, 0, w, 46, 0, "#10130d") + f'<path d="M0 46.5H{w}" stroke="{SOFT}"/><circle class="pulse" cx="{pad + 4}" cy="23" r="4" fill="{OK}"/><circle cx="{pad + 4}" cy="23" r="4" fill="{OK}"/>'
+           + t(pad + 18, 27.5, "ratneshwar", "mb", 13.5, TEXT))
+    x = pad + 18 + width("ratneshwar", "mb", 13.5)
+    top += t(x, 27.5, "@", "mb", 13.5, FAINT) + t(x + 8.1, 27.5, "github", "mb", 13.5, TEXT) + t(x + 8.1 + width("github", "mb", 13.5), 27.5, ":~$", "mb", 13.5, FAINT)
+    if not small:
+        top += t(w - pad, 27.5, "click for the interactive version ↗", "m", 11.5, AMBER, "end")
+    # numbers
+    stats = [(str(N), "projects shipped, last 14 months"), (str(len(LANGS)), "languages in active use"), (str(AI), "AI / ML projects"), ("1st", "place, Infineon hackathon")]
+    cols, cw = (2, w / 2) if small else (4, w / 4)
+    st = f'<path d="M0 {end + .5:g}H{w}" stroke="{SOFT}"/>'
+    for i, (n, l) in enumerate(stats):
+        sx, sy = (i % cols) * cw, end + (i // cols) * 78
+        st += t(sx + (pad if i % cols == 0 else 18), sy + 40, n, "mb", 27, AMBER) + t(sx + (pad if i % cols == 0 else 18), sy + 60, l, "s", 11.5, FAINT)
+        if i % cols:
+            st += f'<path d="M{sx + .5:g} {sy:g}v78" stroke="{SOFT}"/>'
+    end += 78 * (4 // cols)
+    # marquee
+    techs = [k for k, _ in Counter(x for p in P for x in p["tech"]).most_common(22)]
+    mx, line = 0, ""
+    for tech in techs:
+        line += t(mx, end + 26, tech, "m", 12, FAINT)
+        mx += width(tech, "m", 12) + 18
+        line += f'<path d="M{mx - 1:.0f} {end + 22}l3-3 3 3-3 3z" fill="{LINE}"/>'
+        mx += 20
+    st += f'<path d="M0 {end + .5:g}H{w}" stroke="{SOFT}"/><g class="mq">{line}<g transform="translate({mx:.0f} 0)">{line}</g></g>'
+    css = f"@keyframes mq{{to{{transform:translateX(-{mx:.0f}px)}}}}.mq{{animation:mq 46s linear infinite}}"
+    back = rect(0, 0, w, end, 0, "url(#grid)") + rect(0, 0, w, end, 0, "url(#a1)") + rect(0, 0, w, end, 0, "url(#a2)") + network(w, end - 90, 20 if small else 32)
+    return end + 42, b + back + top + left + term + st, css
+
+
+# ------------------------------------------------------------------ section heads
+def head(w, num, text, note=""):
+    pad = 20 if w == M else 28
+    size, lead = (22, 28) if w == M else (26, 33)
+    b = f'<path d="M0 .5H{w}" stroke="{SOFT}"/><path d="M{pad} 38.5h22" stroke="{AMBER}"/>' + t(pad + 32, 42, num, "m", 12, FAINT)
+    y = 42 + lead + 4
+    for ln in wrap(text, "b", size, w - 2 * pad):
+        b += t(pad, y, ln, "b", size, TEXT, extra='letter-spacing="-.2"')
+        y += lead
+    if note:
+        s, y = para(pad, y - 4, note, min(w - 2 * pad, 640), "s", 13.5, 20)
+        b += s
+    return y + 2, b, ""
+
+
+# ------------------------------------------------------------------ live previews (w is the room inside the card)
+def cycle_css(name, n, secs):
+    """Frames shown one after another: .{name}0 is the one kept when motion is reduced."""
+    on = 100 / n
+    return (f"@keyframes {name}{{0%{{opacity:0}}2%,{on - 2:.1f}%{{opacity:1}}{on:.1f}%,100%{{opacity:0}}}}"
+            f".{name}{{opacity:0;animation:{name} {secs}s linear infinite both}}")
+
+
+def viz_sw(x, y, w):
+    """Switchyard: a run that stops at the email until a person approves."""
+    h = 268
+    b = rect(x, y, w, h, 11, WELL, SOFT) + rect(x + 12, y + 12, w - 24, 42, 9, RAISED2)
+    b += para(x + 22, y + 29, "Find customers whose orders are delayed and notify the account manager", w - 46, "s", 12, 16, TEXT, 2)[0]
+    lanes, top = [30, 48, 66, 84], y + 64
+    b += "".join(f'<path d="M{x + 12 + l} {top}v156" stroke="{SOFT}"/>' for l in lanes) + f'<path d="M{x + 20} {top}v156" stroke="{FAINT}" stroke-width="4"/>'
+    rows = [("ERP", 48, AMBER, "Look up delayed orders", "8 orders"), ("CRM", 30, CYAN, "Find accounts and managers", "5 matched, 2 not certain"),
+            ("Mail", 66, OK, "Email Daniel Okafor", "")]
+    css = "@keyframes swd{0%{stroke-dashoffset:160}12%,100%{stroke-dashoffset:0}}"
+    for i, (sysname, lane, col, title, sub) in enumerate(rows):
+        ry, lx = top + i * 52, x + 12 + lane
+        d = f"M{x + 20} {ry + 10}H{lx - 8}q8 0 8 8v4"
+        if i < 2:
+            d += f"v8q0 8-8 8H{x + 20}"
+            b += f'<path d="{d}" fill="none" stroke="{col}" stroke-width="2.5" stroke-dasharray="160" style="animation:swd 9s {i * .9}s linear infinite backwards"/><circle cx="{lx}" cy="{ry + 24}" r="5" fill="{col}"/>'
+        else:
+            b += f'<path class="flow" d="{d}" fill="none" stroke="{col}" stroke-width="2.5"/><circle cx="{lx}" cy="{ry + 25}" r="5" fill="{WELL}" stroke="{col}" stroke-width="2.5"/><circle class="done alt" cx="{lx}" cy="{ry + 25}" r="5" fill="{col}"/>'
+        sw = width(sysname, "mb", 10) + 11
+        b += rect(x + 112, ry + 7, sw, 16, 4, col) + t(x + 117.5, ry + 18.7, sysname, "mb", 10, BG) + t(x + 112 + sw + 7, ry + 19.5, title, "sb", 12.5, TEXT)
+        if sub:
+            b += t(x + 112, ry + 38, sub, "m", 11, DIM)
+    ry = top + 104
+    b += f'<g class="wait keep">{t(x + 112, ry + 38, "needs a decision", "m", 11, AMBER)}{t(x + 16, y + h - 15, "nothing sent yet", "m", 11, DIM)}{rect(x + w - 90, y + h - 33, 74, 25, 7, OK)}{t(x + w - 53, y + h - 16.5, "approve", "mb", 11.5, BG, "middle")}</g>'
+    b += f'<g class="done alt">{t(x + 112, ry + 38, "sent once", "m", 11, OK)}{t(x + 16, y + h - 15, "✓ approved by a person", "m", 11, OK)}</g>'
+    css += ("@keyframes wait{0%,62%{opacity:1}65%,97%{opacity:0}100%{opacity:1}}@keyframes done{0%,62%{opacity:0}65%,97%{opacity:1}100%{opacity:0}}"
+            ".wait{animation:wait 9s linear infinite}.done{opacity:0;animation:done 9s linear infinite}")
+    return h, b, css
+
+
+def viz_mg(x, y, w):
+    """Marginalia: one question, two people."""
+    h = 168
+    b = rect(x, y, w, h, 11, WELL, SOFT) + t(x + 14, y + 60, "“What is the salary band for a senior engineer?”", "s", 12.5, DIM)
+    names = ["asked by HR", "asked by Sales"]
+    for i, n in enumerate(names):
+        tw = width(n, "m", 10.5) + 18
+        bx = x + 14 + i * 104
+        b += rect(bx, y + 14, tw, 22, 11, RAISED, LINE) + t(bx + 9, y + 28.7, n, "m", 10.5, DIM)
+        on = rect(bx, y + 14, tw, 22, 11, AMBER) + t(bx + 9, y + 28.7, n, "m", 10.5, "#171200")
+        if i == 0:
+            a = t(x + 14, y + 86, "Band L3:", "s", 13, TEXT) + rect(x + 69, y + 73, width("INR 1,350,000 to 2,200,000", "s", 13) + 8, 18, 0, "#3b2f1c")
+            a += t(x + 73, y + 86, "INR 1,350,000 to 2,200,000", "s", 13, TEXT) + f'<path d="M{x + 15} {y + 103}v32" stroke="{AMBER}" stroke-width="2"/>'
+            a += t(x + 25, y + 114, "Salary bands 2026", "m", 11, AMBER) + t(x + 25, y + 131, "Bands, level L3. For the HR team only.", "s", 11.5, DIM)
+        else:
+            a = t(x + 14, y + 86, "I found nothing about this in the", "s", 13, DIM) + t(x + 14, y + 104, "documents you can read.", "s", 13, DIM)
+        b += f'<g class="mg {"keep" if i == 0 else "alt"}" style="animation-delay:{i * 4}s">{on}{a}</g>'
+    b += t(x + 14, y + h - 12, "same question, same system", "m", 10, FAINT)
+    return h, b, cycle_css("mg", 2, 8)
+
+
+def viz_mw(x, y, w):
+    """Millwright: drift out of the expected band, long before the alarm limit."""
+    h = 168
+    k = w / 460
+
+    def mid(v):
+        return 118 - 11 * math.sin(v / 46) - 5 * math.sin(v / 17)
+    up, lo, ln = [], [], []
+    for v in range(0, 461, 6):
+        drift = ((v - 170) / 290) ** 1.35 * 88 if v > 170 else 0
+        up.append(f"{x + v * k:.1f},{y + mid(v) - 12:.1f}")
+        lo.insert(0, f"{x + v * k:.1f},{y + mid(v) + 12:.1f}")
+        ln.append(f"{x + v * k:.1f},{y + mid(v) - drift + 2.6 * math.sin(v * 1.9):.1f}")
+    dx, dy = x + 268 * k, y + mid(268) - (98 / 290) ** 1.35 * 88
+    b = rect(x, y, w, h, 11, WELL, SOFT) + f'<polygon points="{" ".join(up + lo)}" fill="{DIM}" fill-opacity=".16"/>'
+    b += f'<path d="M{x} {y + 36}H{x + w}" stroke="{DANGER}" stroke-dasharray="5 5"/>' + t(x + 12, y + 27, "alarm limit", "m", 10, FAINT) + t(x + 12, y + 156, "band = normal at this load", "m", 10, FAINT)
+    b += f'<polyline class="mwl" pathLength="1" points="{" ".join(ln)}" fill="none" stroke="{TEXT}" stroke-width="1.7"/>'
+    b += f'<g class="mws keep"><path d="M{dx:.0f} {y + 46}V{y + 146}" stroke="{AMBER}" stroke-dasharray="3 4"/><circle cx="{dx:.0f}" cy="{dy:.0f}" r="4.5" fill="{AMBER}"/>{t(dx + 7, y + 145, "drift noticed here", "m", 10, AMBER)}</g>'
+    css = (".mwl{stroke-dasharray:1;animation:mwl 8s linear infinite}@keyframes mwl{0%{stroke-dashoffset:1}62%,100%{stroke-dashoffset:0}}"
+           ".mws{opacity:0;animation:mws 8s linear infinite}@keyframes mws{0%,36%{opacity:0}41%,100%{opacity:1}}")
+    return h, b, css
+
+
+def viz_rs(x, y, w):
+    """Routeslip: the steps of the invoice workflow, from its definition."""
+    steps = ["Read the invoice", "Find the vendor", "Find the purchase order", "Look for the same invoice", "Match against the order", "Approve invoice for payment", "Book the invoice", "Confirm to the vendor"]
+    h = 26 + len(steps) * 30
+    b = rect(x, y, w, h, 11, WELL, SOFT)
+    for i, s in enumerate(steps):
+        ry = y + 13 + i * 30
+        gate = i == 5
+        if gate:
+            b += rect(x + 10, ry + 1, w - 20, 27, 8, "#26200f", "#8a6632") + t(x + w - 20, ry + 18.5, "waits for a person", "m", 10.5, AMBER, "end")
+        b += t(x + 20, ry + 18.5, str(i + 1), "m", 10.5, FAINT) + t(x + 42, ry + 19, s, "s", 12.5, TEXT if gate else DIM)
+    dots = "".join(f"{i * 12}%{{transform:translateY({i * 30}px)}}" for i in range(5)) + "60%,82%{transform:translateY(150px)}88%{transform:translateY(180px)}96%,100%{transform:translateY(210px)}"
+    b += f'<circle class="rsd" cx="{x + 23}" cy="{y + 27.5}" r="9" fill="none" stroke="{AMBER}" stroke-width="1.6"/>'
+    return h, b, f".rsd{{animation:rsd 10s cubic-bezier(.16,1,.3,1) infinite}}@keyframes rsd{{{dots}}}"
+
+
+def viz_ol(x, y, w):
+    """Olist: a small share of orders, a large share of bad reviews."""
+    h = 176
+    b = rect(x, y, w, h, 11, WELL, SOFT)
+    for i, (lab, v, col) in enumerate((("orders that arrive late", 6.8, CYAN), ("1-2 star reviews they receive", 32.5, AMBER))):
+        ry = y + 24 + i * 62
+        b += t(x + 16, ry + 8, lab, "m", 11, DIM) + t(x + w - 16, ry + 8, f"{v}%", "mb", 13, TEXT, "end")
+        b += rect(x + 16, ry + 20, w - 32, 13, 6, RAISED2) + rect(x + 16, ry + 20, (w - 32) * v / 100, 13, 6, col, extra='class="grow"')
+    b += t(x + 16, y + h - 14, "96,470 delivered orders", "m", 10, FAINT)
+    return h, b, ""
+
+
+VIZ = {"switchyard-integration-agent": viz_sw, "marginalia-knowledge-agent": viz_mg, "millwright-field-service-ai": viz_mw,
+       "routeslip-ai-operations": viz_rs, "olist-delivery-experience-analysis": viz_ol}
 
 
 # ------------------------------------------------------------------ project cards
-PROJECTS = [
-    ("nba", "AI AGENT · ML RANKING · CLAIM CHECKER", "B2B Next-Best-Action Copilot",
-     ["Ranks business customers, picks a card to pitch and drafts", "the email. Unsupported claims are blocked; a human approves."],
-     ["LangGraph", "Qwen2.5 3B", "scikit-learn", "NLI", "Streamlit"], "15 / 17", "false claims blocked in testing", True),
-    ("campaign", "AI AGENT · A/B TESTS · UPLIFT", "Campaign Analyst Agent",
-     ["Ask a marketing question in plain English. The LLM plans and", "explains, code calculates, and every number is checked."],
-     ["LangGraph", "Qwen2.5 3B", "DuckDB", "Uplift models", "Streamlit"], "80% vs 34%", "agent vs no-LLM baseline, 50 questions", True),
-    ("ndr", "AI AGENT · MULTILINGUAL · LIVE APP", "Dellivery NDR Rescue Agent",
-     ["Chats with customers after a failed COD delivery, rebooks or", "fixes the address, and writes the outcome to the TMS."],
-     ["FastAPI", "DeepSeek", "PostgreSQL", "PII masking", "Ops console"], "4 languages", "English, Hinglish, Hindi and Tamil", True),
-    ("pbimulti", "POWER BI · DATA QUALITY", "Multi-Source Power BI Dashboard",
-     ["PostgreSQL, CSV and Excel in one Power BI model, with a page", "that hunts duplicates, gaps and totals that don't match."],
-     ["Power BI", "DAX", "PostgreSQL", "SQL", "Power Query"], "~99,000", "orders, run through 9 quality checks", True),
-    ("pbimigration", "POWER BI · RECONCILIATION", "Excel to Power BI Migration",
-     ["A monthly Excel sales report rebuilt as a star schema, then", "reconciled by month, category and region."],
-     ["Power BI", "DAX", "Star schema", "SUMIFS", "Data mapping"], "78 / 78", "detail rows match; $109.8M in both"),
-    ("monthly", "EXCEL · POWER QUERY · VBA", "Automated Monthly Reporting",
-     ["One button combines a folder of messy CSVs, cleans them,", "refreshes pivots and charts, and exports the PDF."],
-     ["Excel", "Power Query", "VBA", "Pivot tables"], "1 click", "12 files, 30,726 lines → one PDF"),
-    ("olist", "ANALYTICS · SQL · LOOKER STUDIO", "Late Deliveries & Reviews",
-     ["Do late deliveries hurt? 96,470 orders analysed in SQL, with", "headline numbers re-checked in pandas."],
-     ["SQL", "SQLite", "pandas", "PySpark", "Looker Studio"], "6.8% → 32.5%", "late orders → share of 1-2★ reviews"),
-    ("cookie", "A/B TEST · DECISION MEMO", "Cookie Cats Launch Decision",
-     ["Should the game move its first gate from level 30 to 40?", "A failed split check, honest limits, and a one-page memo."],
-     ["Python", "SciPy", "pandas", "Excel calculator"], "Don't ship", "day-7 retention -0.82 pp, p = 0.002"),
-    ("kpi", "DATA PIPELINE · ALERTS", "Automated Weekly KPI Report",
-     ["Loads, cleans, checks and reports 7 KPIs with one command.", "A bad week is refused whole, never half-loaded."],
-     ["Python", "SQL", "SQLite", "pandas", "HTML report"], "3 weeks early", "crisis flagged before the late-delivery peak"),
-    ("crypto", "RUST · BITCOIN · SOLANA", "Crypto Payment Gateway",
-     ["Non-custodial: a fresh address per invoice, unsigned PSBT", "refunds, reorg handling. Runs on test networks only."],
-     ["Rust", "Axum", "PostgreSQL", "Redis", "Bitcoin Core", "Docker"], "0 keys held", "the server can't move merchant funds"),
-    ("fraud", "FINTECH · REAL-TIME ML", "FraudShield",
-     ["Scores transactions as they arrive and streams alerts, each", "with a SHAP explanation, to analysts over WebSockets."],
-     ["FastAPI", "XGBoost", "SHAP", "React", "PostgreSQL", "Celery"], "0.78 recall", "0.4% false positives, synthetic test set"),
-    ("payrecon", "FINTECH · MATCHING ENGINE", "PayRecon",
-     ["Multi-tenant SaaS that reconciles ledgers against bank and", "gateway files, and flags what's missing or unusual."],
-     ["FastAPI", "Pandera", "RapidFuzz", "React", "PostgreSQL"], "5 passes", "from exact to fuzzy, each with a confidence"),
-    ("creditwise", "FINTECH · CREDIT RISK", "CreditWise",
-     ["Loan platform for customers, officers and admins. The model", "explains the risk; a person makes the decision."],
-     ["FastAPI", "scikit-learn", "SHAP", "React", "Razorpay test"], "0.893 AUC", "held-out test, synthetic applicants"),
-    ("excel", "EXCEL · DASHBOARDS · AUTOMATION", "Expense & Budget Tracker (Excel)",
-     ["Statement CSVs in, formula-driven Excel dashboard out:", "KPI cards, budget flags, charts, self-categorizing rows."],
-     ["Excel", "SUMIFS", "INDEX/MATCH", "Tables", "VBA", "Python"], "4,700 / 4,700", "Excel values matching a Python check"),
-    ("encore", "FULL-STACK · TDD · CONCURRENCY", "Encore: Ticket Booking",
-     ["Ticket booking that can't oversell: one conditional UPDATE,", "races forced in tests, every rule written test-first."],
-     ["FastAPI", "PostgreSQL", "React 19", "TypeScript", "134 tests"], "30 → 5", "parallel requests for 5 seats → 5 bookings"),
-    ("supplychain", "MULTI-AGENT · MONTE CARLO · HITL", "Supply Chain Disruption Agent",
-     ["Seven LangGraph agents detect, price and fix disruptions;", "safe plans auto-run, risky ones wait for a planner."],
-     ["LangGraph", "DeepSeek", "FastAPI", "Next.js", "TimescaleDB", "pgvector"], "10k runs", "Monte Carlo per disruption"),
-    ("migration", "AGENTS · AST CODEMODS · SANDBOX", "Codebase Migration Agent",
-     ["Python 2 → 3 and CJS → ESM, one dependency layer at a time,", "tested in Docker, self-healing, one stacked PR per layer."],
-     ["LangGraph", "Tree-sitter", "LibCST", "Docker", "DeepSeek"], "rules → LLM", "codemods first, model for judgement"),
-    ("clinical", "HEALTHCARE AI · PHI SAFETY", "Clinical Operations Coordinator",
-     ["Admin AI that masks patient identifiers before any LLM call", "and keeps every draft in a clinician approval queue."],
-     ["FastAPI", "Hugging Face", "Claude", "FHIR", "HL7", "RBAC"], "3 passes", "of PHI masking; a surviving ID blocks the call"),
-    ("deepflow", "WORKFLOW BUILDER · AGENTS · RAG", "DeepFlow",
-     ["n8n-style canvas where LLM, agent, RAG and approval nodes", "are first-class; describe a flow in English to draft it."],
-     ["Next.js", "React Flow", "Express", "BullMQ", "pgvector"], "9 nodes", "one queue job each, DAG-validated"),
-    ("gazette", "AI AGENTS · OCR · CITATIONS", "Government Gazette Intelligence Agent",
-     ["Searches, OCRs and extracts Indian state + national gazettes,", "then answers questions with verified citations."],
-     ["Python", "FastAPI", "DeepSeek", "Tesseract", "PyMuPDF", "Next.js"], "7 + 1", "specialist agents + supervisor"),
-    ("taskpilot", "AGENTS · HUMAN-IN-THE-LOOP", "TaskPilot",
-     ["An autonomous agent that plans, acts, and pauses for a", "human's approval before anything risky."],
-     ["LangGraph", "MCP", "FastAPI", "SQLite", "Pytest"], "plan → gate → act", "risky steps wait for a human"),
-    ("router", "LLM COST · EVALUATION", "Hybrid SLM + LLM Router",
-     ["Answers most queries on a local 3B model, escalates only", "what needs a frontier model — and proves the savings."],
-     ["Python", "Ollama", "Groq", "qwen2.5:3b", "38 tests"], "3B → 120B", "escalate only on low confidence"),
-    ("documind", "RAG · PAGE CITATIONS", "DocuMind RAG",
-     ["Ask your PDFs anything and get answers with clickable", "page citations, rendered on the spot."],
-     ["FastAPI", "Next.js", "Qdrant", "Ollama", "DeepSeek", "Docker"], "hybrid + rerank", "retrieval before generation"),
-    ("research", "MULTI-AGENT · SERVERLESS", "Multi-Agent Research Assistant",
-     ["Four LangGraph agents research, summarise, fact-check and", "write the report, streaming progress over SSE."],
-     ["LangGraph", "FastAPI", "React", "PostgreSQL", "Celery", "Lambda"], "~60%", "less manual research time"),
-    ("resume", "RAG · CAREER COACH", "AI Resume Analyzer",
-     ["A six-step LangGraph pipeline: skills, gaps for 8 target", "roles via RAG, and a prioritised improvement plan."],
-     ["LangGraph", "ChromaDB", "DeepSeek", "FastAPI", "React", "Docker"], "~85%", "user-reported relevance"),
-    ("ecommerce", "JAVA · MICROSERVICES", "E-Commerce Platform",
-     ["Five Spring Boot services behind an API gateway, with a", "Next.js storefront and a Dockerised local stack."],
-     ["Java 17", "Spring Boot", "PostgreSQL", "Redis", "Next.js", "Docker"], "320 → 45 ms", "catalog query time"),
-    ("pm", "FULL-STACK · REAL-TIME", "Project Management Platform",
-     ["Jira/Notion-style workspaces: GraphQL kanban boards,", "live notifications and role-based teams."],
-     ["Next.js", "GraphQL", "FastAPI", "PostgreSQL", "Redis", "Celery"], "kanban + RBAC", "live updates via Redis pub/sub"),
-]
-
-
-def card(pid, doms, title, lines, tags, metric, mlabel, new=False):
-    W, H = 590, 260
-    b = [f'<rect x="0.5" y="0.5" width="{W-1}" height="{H-1}" rx="14" class="sf ln" stroke-width="1"/>',
-         t(26, 38, doms, "mu m", 11.5, 500, extra='letter-spacing="0.9"'),
-         t(W - 26, 38, "open ↗", "ac m", 12, 500, "end")]
+def body(p, x, y, w, new):
+    b = t(x, y + 11, plain(p["kicker"]).upper(), "m", 10, CYAN, extra='letter-spacing=".4"')
     if new:
-        b += [f'<rect x="{W-140}" y="21" width="50" height="24" rx="6" class="ok"/>',
-              t(W - 115, 37.5, "NEW", "onac m", 12, 700, "middle", 'letter-spacing="1"')]
-    b += [
-         t(26, 76, title, "ink d", 23, 700, extra='letter-spacing="-0.3"'),
-         t(26, 106, lines[0], "mu b", 15), t(26, 128, lines[1], "mu b", 15)]
-    x, y = 26, 150
-    for tg in tags:
-        w = mono_w(tg, 12) + 16
-        if x + w > W - 26:
-            x, y = 26, y + 30
-        b.append(f'<rect x="{x}" y="{y}" width="{w}" height="24" rx="5" class="s2"/>')
-        b.append(t(x + 8, y + 16.5, tg, "ink m", 12, 500))
-        x += w + 6
-    b.append(f'<line x1="26" y1="{H-58}" x2="{W-26}" y2="{H-58}" class="ln" stroke-width="1"/>')
-    b.append(t(26, H - 22, metric, "ink d", 27, 750, extra='letter-spacing="-0.5"'))
-    b.append(t(W - 26, H - 26, mlabel, "mu b", 13.5, 400, "end"))
-    write(f"card-{pid}.svg", svg(W, H, "".join(b), f"{title}: {' '.join(lines)} {metric} {mlabel}"))
+        b += rect(x + w - 36, y - 2, 36, 18, 5, OK) + t(x + w - 18, y + 10.8, "NEW", "mb", 10, BG, "middle", 'letter-spacing=".8"')
+    y += 40
+    b += t(x, y, plain(p["title"]), "b", 18, TEXT)
+    s, y = para(x, y + 25, brief(p), w, "s", 13.5, 20, limit=6)
+    return b + s, y
 
 
-# ------------------------------------------------------------------ stack explorer
-STACK = [
-    ("AI / ML", [("scikit-learn", 6), ("LangGraph", 4), ("OpenAI SDK", 3), ("LangChain", 2), ("HF Transformers", 2), ("XGBoost", 2), ("SHAP", 2)]),
-    ("Backend", [("FastAPI", 9), ("SQLAlchemy", 6), ("Alembic", 5), ("Celery", 4), ("Rust / Axum", 1)]),
-    ("Frontend", [("React", 6), ("TypeScript", 6), ("Tailwind CSS", 5), ("Recharts", 3), ("Streamlit", 3), ("Next.js", 2)]),
-    ("Data & BI", [("pandas", 9), ("PostgreSQL", 8), ("Excel", 7), ("Redis", 6), ("SciPy", 3), ("Power BI", 2), ("DuckDB", 1)]),
-    ("Ship & test", [("Pytest", 10), ("GitHub Actions", 10), ("Docker", 8), ("Prometheus", 3), ("Playwright", 2), ("Terraform", 1)]),
+def foot(p, x, y, w):
+    """Tags, result and link, measured from the bottom of the card."""
+    met, lab = p["metric"], plain(p["metricLabel"])
+    b = tag_row(x, y, w, p["tech"][:6]) + f'<path d="M{x} {y + 35.5}h{w}" stroke="{SOFT}"/>'
+    mw = width(met, "mb", 21)
+    b += t(x, y + 65, met, "mb", 21, AMBER)
+    lines = wrap(lab, "s", 11.5, w - mw - 12)
+    if len(lines) > 3:
+        raise ValueError(f"{p['name']}: metric label needs {len(lines)} lines")
+    for i, ln in enumerate(lines):
+        b += t(x + mw + 12, y + 61 - (len(lines) - 2) * 7.5 + i * 15 - (0 if len(lines) > 1 else 4), ln, "s", 11.5, FAINT)
+    b += t(x, y + 99, "github.com/…/" + (p["name"] if len(p["name"]) < 30 else p["name"][:27] + "…"), "m", 10.5, FAINT) + t(x + w, y + 99, "view repo ↗", "m", 11.5, TEXT, "end")
+    return b
+
+
+GRAD = f'<defs><linearGradient id="cg" x2="0" y2="1"><stop stop-color="{RAISED2}"/><stop offset="1" stop-color="{RAISED}"/></linearGradient></defs>'
+
+
+def half(p, h=None, new=False, left=None, draw=True):
+    """A half-width card. left: which side of its row it is on (None: on its own)."""
+    w = HALF if left is not None else M
+    lo, ro = {True: (20, 7), False: (7, 20), None: (12, 12)}[left]
+    x, iw, css, v = lo + 18, w - lo - ro - 36, "", ""
+    y = 26
+    if p["name"] in VIZ:
+        vh, v, css = VIZ[p["name"]](x, y, iw)
+        y += vh + 18
+    b, y = body(p, x, y, iw, new)
+    need = y + 116
+    h = h or need
+    if draw:
+        card = GRAD + rect(lo + .5, 7.5, w - lo - ro - 1, h - 15, 14, "url(#cg)", LINE)
+        save("card-" + p["name"] + ("-m" if left is None else ""), w, h, card + v + b + foot(p, x, h - 119, iw), f"{plain(p['title'])}: {p['metric']} {plain(p['metricLabel'])}", css)
+    for s in used.values():
+        s.clear()
+    return need
+
+
+def wide(p, new=False):
+    iw = (W - 40 - 36 - 24) / 2
+    vh, v, css = VIZ[p["name"]](38, 26, iw)
+    x = 38 + iw + 24
+    b, y = body(p, x, 28, iw, new)
+    h = max(vh + 52, y + 116)
+    card = GRAD + rect(20.5, 7.5, W - 41, h - 15, 14, "url(#cg)", LINE)
+    v = f'<g transform="translate(0 {(h - 52 - vh) / 2:g})">{v}</g>'
+    save("card-" + p["name"], W, h, card + v + b + foot(p, x, h - 119, iw), f"{plain(p['title'])}: {p['metric']} {plain(p['metricLabel'])}", css)
+    half(p, new=new)
+
+
+# ------------------------------------------------------------------ stack
+def stack(w):
+    pad = 20 if w == M else 28
+    bw, y, b = w - 2 * pad - 160, 22, ""
+    for i, (lang, n) in enumerate(LANGS.most_common()):
+        c = LANG_COLOR.get(lang, "#888")
+        b += f'<circle cx="{pad + 4}" cy="{y - 4}" r="4.5" fill="{c}"/>' + t(pad + 18, y, lang, "m", 12.5, DIM)
+        b += rect(pad + 110, y - 9, bw, 10, 5, RAISED2, SOFT) + rect(pad + 110, y - 9, max(5, bw * n / N), 10, 5, c, extra=f'class="grow" style="animation-delay:{i * .07:.2f}s"')
+        b += t(w - pad, y, f"{n}/{N}", "m", 11.5, FAINT, "end")
+        y += 24
+    y += 20
+    b += f'<path d="M{pad} {y - 4.5}h22" stroke="{AMBER}"/>' + t(pad + 32, y, "every tool, sized by how often it shows up", "m", 12, FAINT)
+    y += 18
+    counts = Counter(x for p in P for x in p["tech"])
+    tools = [c for c in sorted(counts.items(), key=lambda c: (-c[1], c[0].lower())) if c[1] >= 2]
+    top, x, rows, row = tools[0][1], pad, [], []
+    for name, n in tools:
+        size = 15 if n >= top * .7 else 13 if n >= top * .4 else 11.5 if n >= 4 else 10.5
+        tw = width(name, "m", size) + width(f" ×{n}", "m", 9.5) + 20
+        if x + tw > w - pad:
+            rows.append(row)
+            row, x = [], pad
+        row.append((name, n, size, x, tw))
+        x += tw + 8
+    for row in rows + [row]:
+        rh = max(r[2] for r in row) + 16
+        for name, n, size, x, tw in row:
+            hot = n >= top * .7
+            b += rect(x + .5, y + .5, tw - 1, rh, 7, RAISED, "#c98f3f" if hot else LINE) + t(x + 9, y + rh / 2 + size * .35, name, "m", size, AMBER if hot else TEXT if size > 12 else DIM)
+            b += t(x + tw - 9, y + rh / 2 + 3.5, f"×{n}", "m", 9.5, FAINT, "end")
+        y += rh + 9
+    return y + 14, b, ""
+
+
+# ------------------------------------------------------------------ timeline, recognition, contact
+TIMELINE = [
+    ("now", "Open to full-time roles", "AI/ML engineering · full-stack · backend · data · cloud & DevOps", "Shipping while I interview: most recently four AI agents that wait for a person’s approval, four testing tools, and four data pipelines built on Kafka, Spark, dbt and pgvector."),
+    ("Jan – Jul 2026", "Software Engineer Intern", "KPMG", "Built full-stack enterprise apps with React and FastAPI in Agile/Scrum sprints, wrote Playwright test automation that streamlined regression testing, and built web-scraping pipelines that automated data collection for project teams."),
+    ("Sep 2022 – Jul 2026", "B.Tech, Computer Science & Engineering", "Lovely Professional University · CGPA 7.98 / 10", "DSA and systems coursework, applied to 700+ competitive programming problems and the projects above."),
 ]
 
 
-def stack():
-    W = 1200
-    colw = W / 5
-    rows = max(len(i) for _, i in STACK)
-    H = 58 + rows * 32 + 44
-    mx = max(c for _, i in STACK for _, c in i)
-    b = []
-    for ci, (g, items) in enumerate(STACK):
-        x = ci * colw
-        b.append(t(x, 22, g.upper(), "mu m", 12, 600, extra='letter-spacing="1"'))
-        for ri, (name, n) in enumerate(items):
-            y = 58 + ri * 32
-            b.append(t(x, y, name, "ink b", 15))
-            bw = max(6, n / mx * 60)
-            b.append(f'<rect x="{x + colw - 44 - bw}" y="{y - 9}" width="{bw}" height="6" rx="3" class="ac"/>')
-            b.append(t(x + colw - 24, y, str(n), "mu m", 12, 500, "end"))
-    b.append(t(0, H - 8, "Bars = how many of my 20 most recently updated public repos use it, counted from their files (December 2026).", "mu b", 13))
-    write("stack.svg", svg(W, H, "".join(b), "Tech stack, counted from the files of my 20 most recently updated public repositories"))
+def timeline(w):
+    small = w == M
+    rail = 30 if small else 196
+    x, y, b, dots = rail + 26, 24, "", []
+    for i, (when, title, org, text) in enumerate(TIMELINE):
+        if small:
+            b += t(x, y, when, "m", 11.5, FAINT)
+            y += 21
+        else:
+            b += t(28, y, when, "m", 11.5, FAINT)
+        dots.append((y - 5, OK if i == 0 else AMBER))
+        b += t(x, y, title, "sb", 15.5, TEXT)
+        s, y2 = para(x, y + 20, org, w - x - 24, "m", 11.5, 16, CYAN)
+        s2, y = para(x, y2 + 6, text, w - x - 28, "s", 13.5, 21)
+        b += s + s2
+        y += 20
+    line = f'<path d="M{rail} {dots[0][0]}V{dots[-1][0]}" stroke="{LINE}"/><path class="tl" pathLength="1" d="M{rail} {dots[0][0]}V{dots[-1][0]}" stroke="{AMBER}"/>'
+    for dy, c in dots:
+        line += f'<circle class="pulse" cx="{rail}" cy="{dy}" r="5" fill="{c}"/><circle cx="{rail}" cy="{dy}" r="5.5" fill="{c}" stroke="{BG}" stroke-width="2"/>'
+    return y - 6, line + b, ".tl{stroke-dasharray:1;animation:tl 2.5s ease-out both}@keyframes tl{from{stroke-dashoffset:1}}"
 
 
-# ------------------------------------------------------------------ experience
-def experience():
-    W = 1200
-    rows = [
-        ("Now", "Looking for my first full-time role", "AI/ML engineering · Full-stack · Cloud & DevOps",
-         ["Shipping agent projects — B2B Copilot, Campaign Analyst, NDR Rescue Agent — while I interview."], True),
-        ("Jan – Jul 2026", "Software Engineer Intern", "KPMG",
-         ["Built full-stack enterprise apps with React and FastAPI in Agile/Scrum sprints.",
-          "Wrote Playwright test automation that streamlined regression testing.",
-          "Built web-scraping pipelines that automated data collection for project teams."], False),
-        ("Sep 2022 – Jul 2026", "B.Tech, Computer Science & Engineering", "Lovely Professional University · CGPA 7.98 / 10", [], False),
-    ]
-    b, y = [], 30
-    for i, (when, title, org, bullets, now) in enumerate(rows):
-        if i:
-            b.append(f'<line x1="0" y1="{y-30}" x2="{W}" y2="{y-30}" class="ln" stroke-width="1"/>')
-        b.append(t(0, y, when, "mu m", 13.5, 500))
-        b.append(t(210, y, title, ("ok" if now else "ink") + " d", 21, 700))
-        b.append(t(210, y + 26, org, "mu b", 15))
-        yy = y + 54
-        for bl in bullets:
-            b.append(f'<circle cx="216" cy="{yy-5}" r="2.5" class="ac"/>')
-            b.append(t(228, yy, bl, "ink b", 15))
-            yy += 24
-        y = yy + (34 if bullets else 8) + 12
-    H = y - 20
-    write("experience.svg", svg(W, H, "".join(b), "Experience: KPMG Software Engineer Intern 2026; B.Tech CSE LPU 2022–2026; open to full-time roles"))
+REC = [("Hackathon", "1st place — Infineon “Defend the Kingdom” hackathon", "Real-time strategy solution shipped end-to-end in 24 hours."),
+       ("Competitive programming", "700+ problems solved", "On LeetCode, CodeChef and HackerRank."),
+       ("Certifications · 2024", "Cloud Computing — NPTEL, IIT Kharagpur", "Plus Prompt Engineering for LLMs, Supervised ML (Coursera) and Generative AI for Everyone (DeepLearning.AI)."),
+       ("Applied AI", f"{AI} AI / ML projects", "Agents with guardrails, RAG with citations, voice pipelines and human approval steps.")]
 
 
-# ------------------------------------------------------------------ recognition
-def recognition():
-    W, H = 1200, 250
-    b = [t(0, 20, "ACHIEVEMENTS", "mu m", 12, 600, extra='letter-spacing="1"'),
-         t(620, 20, "CERTIFICATIONS", "mu m", 12, 600, extra='letter-spacing="1"')]
-    ach = [("1st", "Infineon Hackathon — “Defend the Kingdom”", "Real-time strategy solution shipped in 24 hours."),
-           ("700+", "Competitive programming", "Problems solved on LeetCode, CodeChef and HackerRank.")]
-    for i, (big, h, s) in enumerate(ach):
-        y = 78 + i * 92
-        b.append(t(0, y + 6, big, "mk d", 44, 800))
-        b.append(t(118, y - 8, h, "ink b", 16, 600))
-        b.append(t(118, y + 16, s, "mu b", 15))
-    certs = ["Cloud Computing — NPTEL, IIT Kharagpur", "Prompt Engineering for LLMs — Coursera",
-             "Supervised ML: Regression & Classification — Coursera", "Generative AI for Everyone — DeepLearning.AI"]
-    for i, c in enumerate(certs):
-        y = 62 + i * 46
-        if i:
-            b.append(f'<line x1="620" y1="{y-28}" x2="{W}" y2="{y-28}" class="ln" stroke-width="1"/>')
-        b.append(t(620, y, "2024", "mu m", 13, 500))
-        b.append(t(680, y, c, "ink b", 15.5))
-    write("recognition.svg", svg(W, H, "".join(b), "Recognition: 1st place Infineon Hackathon; 700+ DSA problems; four 2024 certifications"))
+def recognition(w):
+    small = w == M
+    cols = 1 if small else 2
+    pad, gap = 20, 14
+    cw, h = (w - 2 * pad - gap * (cols - 1)) / cols, 126
+    b = GRAD
+    for i, (k, v, d) in enumerate(REC):
+        x, y = pad + (i % cols) * (cw + gap), 6 + (i // cols) * (h + gap)
+        b += rect(x + .5, y + .5, cw - 1, h - 1, 13, "url(#cg)", LINE) + t(x + 18, y + 28, k.upper(), "m", 10.5, AMBER, extra='letter-spacing=".5"')
+        s, y2 = para(x + 18, y + 52, v, cw - 36, "sb", 14.5, 19, TEXT, 2)
+        b += s + para(x + 18, y2 + 1, d, cw - 36, "s", 12, 17, DIM, 3)[0]
+    return 6 + math.ceil(4 / cols) * (h + gap) + 14, b, ""
 
 
-# ------------------------------------------------------------------ contact
-def contact():
-    W, H = 1200, 250
-    b = [f'<rect x="0.5" y="0.5" width="{W-1}" height="{H-1}" rx="18" class="bg ln" stroke-width="1"/>',
-         t(48, 86, "Hiring for AI, data,", "ink d", 50, 800, extra='letter-spacing="-1.5"'),
-         t(48, 142, "full-stack or cloud?", "ink d", 50, 800, extra='letter-spacing="-1.5"'),
-         t(48, 180, "I reply to every email. A short note about the role and team is plenty.", "mu b", 17)]
-    mail = "pandeyratneshwar1@gmail.com"
-    b.append(t(48, 222, mail, "ink m", 20, 600))
-    b.append(f'<rect x="48" y="229" width="{mono_w(mail, 20)}" height="2.5" class="ac"/>')
-    b.append(f'<rect x="{W-230}" y="196" width="182" height="40" rx="9" class="ac"/>')
-    b.append(t(W - 139, 221, "Email me  →", "onac b", 15, 600, "middle"))
-    write("contact.svg", svg(W, H, "".join(b), "Hiring for AI, data, full-stack or cloud? Email pandeyratneshwar1@gmail.com"))
+def contact(w):
+    small = w == M
+    pad, size, lead = (20, 27, 33) if small else (28, 36, 43)
+    b, y = f'<path d="M0 .5H{w}" stroke="{SOFT}"/>', 62
+    for ln in wrap("Let’s build something that has to actually work.", "b", size, w - 2 * pad if small else 440):
+        b += t(pad, y, ln, "b", size, TEXT, extra='letter-spacing="-.4"')
+        y += lead
+    bw = width("email me →", "mb", 13) + 36
+    if small:
+        b += t(pad, y, MAIL, "m", 13.5, DIM) + rect(pad, y + 20, bw, 40, 9, AMBER) + t(pad + 18, y + 45, "email me →", "mb", 13, "#171200")
+        return y + 88, b, ""
+    b += rect(w - pad - bw, 60, bw, 42, 9, AMBER) + t(w - pad - 18, 86, "email me →", "mb", 13, "#171200", "end") + t(w - pad, 132, MAIL, "m", 13.5, DIM, "end")
+    return max(y - 8, 170), b, ""
 
+
+def chip(name, label, solid=False):
+    """A button in the site's style."""
+    face = "mb" if solid else "m"
+    w = math.ceil(width(label, face, 12.5)) + 30
+    b = rect(.5, .5, w - 1, 37, 9, AMBER if solid else RAISED, None if solid else LINE) + t(w / 2, 23.5, label, face, 12.5, "#171200" if solid else TEXT, "middle")
+    save("btn-" + name, w, 38, b, label, alt_bg=None)
+
+
+# ------------------------------------------------------------------ what goes where
+AGENTS = ["switchyard-integration-agent", "marginalia-knowledge-agent", "millwright-field-service-ai", "routeslip-ai-operations"]
+TESTING = ["faultline", "driftguard", "rewind", "flakelens"]
+DATA = ["wikipedia-streaming", "cdc-lakehouse", "city-air-quality-elt", "docs-search-pipeline"]
+DECEMBER = [p["name"] for p in sorted((p for p in P if p.get("drop2")), key=lambda p: p["drop2"])]
+FEATURED = [p["name"] for p in sorted((p for p in P if p.get("feat")), key=lambda p: p["feat"])]
+assert FEATURED[0] == "olist-delivery-experience-analysis" and len(FEATURED) % 2 == 1 and len(DECEMBER) % 2 == 0
+# each project is listed once, under the first field that matches
+GROUPS = [("Data Eng", "🛰️", "Data engineering"), ("QA", "🧪", "Testing tools"), ("Fintech", "💳", "Fintech"), ("DevOps", "⚙️", "DevOps"), ("Data/BI", "📊", "Data & BI"),
+          ("AI/ML", "🤖", "AI agents, RAG & ML"), ("Full-Stack", "🧱", "Full-stack, backend & automation"), ("Backend", "", ""), ("Automation", "", "")]
+
+
+def grouped():
+    got = {}
+    for p in P:
+        g = next(g for g, _, _ in GROUPS if g in p["cat"])
+        got.setdefault("Full-Stack" if g in ("Backend", "Automation") else g, []).append(p)
+    return got
+
+
+def picture(name, alt):
+    return (f'<picture><source media="(max-width: 700px)" srcset="assets/{name}-m.svg"><img src="assets/{name}.svg" width="{W}" align="top" alt="{html.escape(alt)}"></picture>')
+
+
+def link(name, inner):
+    return f'<a href="https://github.com/{USER}/{name}">{inner}</a>'
+
+
+def card_alt(p):
+    return html.escape(f"{plain(p['title'])}: {p['metric']} {plain(p['metricLabel'])}")
+
+
+def wide_md(n):
+    return link(n, picture("card-" + n, f"{plain(BY[n]['title'])}: {BY[n]['metric']} {plain(BY[n]['metricLabel'])}"))
+
+
+def halves_md(names):
+    return "".join(link(n, f'<picture><source media="(max-width: 700px)" srcset="assets/card-{n}-m.svg"><img src="assets/card-{n}.svg" width="{HALF}" align="top" alt="{card_alt(BY[n])}"></picture>') for n in names)
+
+
+def block(*parts):
+    """Images in one paragraph with no spaces between them, so they join into one page."""
+    return '<p align="center">' + "".join(parts) + "</p>\n"
+
+
+def draw_pairs(names, new):
+    for a, c in zip(names[::2], names[1::2]):
+        h = max(half(BY[a], left=True, draw=False, new=new), half(BY[c], left=False, draw=False, new=new))
+        half(BY[a], h, new, True)
+        half(BY[c], h, new, False)
+        half(BY[a], new=new)
+        half(BY[c], new=new)
+
+
+def table(rows):
+    out = ["| Project | What it does | Result | Built with |", "|---|---|---|---|"]
+    for p in rows:
+        res = f"**{p['metric']}** {plain(p['metricLabel'])}" if p.get("metric") else ""
+        live = f" · [live ↗]({p['live']})" if p.get("live") else ""
+        text = brief(p, 150).replace("|", "\\|")
+        out.append(f"| [{plain(p.get('title') or p['name'])}](https://github.com/{USER}/{p['name']}){live} | {text} | {res} | {', '.join(p['tech'][:5])} |")
+    return "\n".join(out)
+
+
+def readme():
+    heads = {k: picture("head-" + k, v) for k, v in HEAD_ALT.items()}
+    fields = []
+    got = grouped()
+    assert sum(map(len, got.values())) == N
+    order = sorted((g for g in GROUPS if g[0] in got), key=lambda g: -len(got[g[0]]))
+    for g, icon, label in order:
+        fields.append(f"<details>\n<summary>{icon} <b>{label}</b> · {len(got[g])}</summary>\n<br>\n\n{table(got[g])}\n\n</details>")
+    tpl = (ROOT / "README.template.md").read_text(encoding="utf-8")
+    btn = lambda n, href, alt: f'<a href="{href}"><img src="assets/btn-{n}.svg" height="38" alt="{alt}"></a>'
+    fill = {
+        "HERO": block(f'<a href="{SITE}">' + picture("hero", "Ratneshwar Pandey, AI/ML and full-stack engineer. I ship AI systems that show their work: agents with guardrails, RAG with citations, apps that can’t oversell. Open to full-time roles.") + "</a>"),
+        "BUTTONS": '<p align="center">\n  ' + "\n  ".join([btn("site", SITE, "Open the interactive portfolio"), btn("new", "#new", "Just shipped"), btn("featured", "#featured", "Featured"), btn("projects", "#projects", f"All {N} projects"),
+                                                           btn("stack", "#stack", "Stack"), btn("experience", "#experience", "Experience"), btn("contact", "#contact", "Contact")]) + "\n</p>",
+        "AGENTS": block(heads["new"], wide_md(AGENTS[0]), halves_md(AGENTS[1:3]), wide_md(AGENTS[3])),
+        "TESTING": block(heads["testing"], halves_md(TESTING)),
+        "DATA": block(heads["data"], halves_md(DATA)),
+        "DECEMBER": block(halves_md(DECEMBER)),
+        "FEATURED": block(heads["featured"], wide_md(FEATURED[0]), halves_md(FEATURED[1:])),
+        "PROJECTS": block(heads["projects"]), "FIELDS": "\n\n".join(fields),
+        "GUESS": block(heads["guess"]),
+        "STACK": block(heads["stack"], picture("stack", "Languages and tools, counted across all projects: " + ", ".join(f"{k} {v}" for k, v in LANGS.most_common()))),
+        "EXPERIENCE": block(heads["experience"], picture("timeline", "Now: open to full-time roles. Jan to Jul 2026: Software Engineer Intern at KPMG. Sep 2022 to Jul 2026: B.Tech CSE, Lovely Professional University, CGPA 7.98/10.")),
+        "RECOGNITION": block(heads["recognition"], picture("recognition", "1st place, Infineon hackathon. 700+ competitive programming problems. NPTEL Cloud Computing, IIT Kharagpur, and three AI certifications.")),
+        "CONTACT": block(f'<a href="mailto:{MAIL}?subject=Role%20opportunity">' + picture("contact", f"Let’s build something that has to actually work. Email {MAIL}") + "</a>"),
+        "LINKS": '<p align="center">\n  ' + "\n  ".join([btn("site2", SITE, "Interactive portfolio"), btn("linkedin", LINKEDIN, "LinkedIn"), btn("top", "#top", "Back to top")]) + "\n</p>",
+        "SITE": SITE, "N": str(N),
+    }
+    for k, v in fill.items():
+        tpl = tpl.replace("{{" + k + "}}", v)
+    assert "{{" not in tpl
+    (ROOT / "README.md").write_text(tpl, encoding="utf-8")
+
+
+HEADS = {
+    "new": ("01 / just shipped", "Four AI agents that stop and ask first", "They read, look up and prepare the work. A person decides before anything is sent, booked or changed."),
+    "testing": ("testing tools", "Four tools that catch bugs before users do", "Small Python tools with one job each. All run from one command, in CI or in Docker."),
+    "data": ("data pipelines", "Four pipelines that prove their numbers", "Streaming, change data capture, ELT and search indexing, each measured and open about what broke."),
+    "featured": ("02 / featured", "Start here: nine projects, nine results I can defend", ""),
+    "projects": ("03 / projects", f"All {N} projects, by field", "Open a field below. On the portfolio you can search and filter them."),
+    "guess": ("your turn", "Guess the result", "Five real questions from my repos. Make a guess, then click to check."),
+    "stack": ("04 / stack", f"Language footprint across those {N} projects", ""),
+    "experience": ("05 / experience", "Timeline", ""),
+    "recognition": ("06 / recognition", "Recognition & proof points", ""),
+}
+HEAD_ALT = {k: f"{v[1]}. {v[2]}".strip() for k, v in HEADS.items()}
 
 if __name__ == "__main__":
-    hero()
-    section("projects", "Projects", "Pick a field to open it. Every card carries the number I'd defend in an interview.")
-    section("new", "Just shipped", "Four recent highlights. Click a card for the repo.")
-    section("guess", "Guess the result", "Four real questions from my repos. Make a guess, then click to check.")
-    section("stack", "Stack", "What my recent repos are actually built with.")
-    section("experience", "Experience", "Internship, degree, and what I'm doing now.")
-    section("recognition", "Recognition", "Hackathon, problem solving, certifications.")
-    section("stats", "Activity", "Live from GitHub.")
-    for p in PROJECTS:
-        if p[0] != "resume":  # listed in the "More projects" table instead
-            card(*p)
-    stack()
-    experience()
-    recognition()
-    contact()
-    print("wrote", len(list(OUT.glob("*.svg"))), "svgs to", OUT)
+    for old in OUT.glob("*.svg"):
+        old.unlink()
+    both(hero, "hero", "Ratneshwar Pandey: I ship AI systems that show their work")
+    for key, (num, title, note) in HEADS.items():
+        both(head, "head-" + key, title, num=num, text=title, note=note)
+    wide(BY[AGENTS[0]], True)
+    draw_pairs(AGENTS[1:3], True)
+    wide(BY[AGENTS[3]], True)
+    draw_pairs(TESTING + DATA, True)
+    draw_pairs(DECEMBER, False)
+    wide(BY[FEATURED[0]])
+    draw_pairs(FEATURED[1:], False)
+    both(stack, "stack", "Languages and tools across all projects")
+    both(timeline, "timeline", "Experience")
+    both(recognition, "recognition", "Recognition")
+    both(contact, "contact", "Contact")
+    for n, label, solid in [("site", "live portfolio →", True), ("new", "just shipped", False), ("featured", "featured", False), ("projects", f"all {N} projects", False), ("stack", "stack", False),
+                            ("experience", "experience", False), ("contact", "contact", False), ("site2", "interactive portfolio ↗", False), ("linkedin", "linkedin ↗", False), ("top", "back to top", False)]:
+        chip(n, label, solid)
+    readme()
+    files = list(OUT.glob("*.svg"))
+    print(len(files), "graphics,", sum(f.stat().st_size for f in files) // 1024, "KB")

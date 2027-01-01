@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="143" height="38" viewBox="0 0 143 38" role="img" aria-label="all 56 projects"><title>all 56 projects</title><style>@font-face{font-family:PlexMono;font-weight:400;src:url(data:font/woff2;base64,d09GMgABAAAAAATIAA4AAAAAB9wAAAR2AAIBRwAAAAAAAAAAAAAAAAAAAAAAAAAAGhYbIBwwBmAAdBEQColAh30BNgIkAx4LHgAEIAUGByAbBAYAnoNx83EJh1d84vRoZCbTbW9TPYIHsut9M7tfO99Wks6+S7wXwBWANq2KDq7gG9KrJgfl6IUcr3gSq39XUgehgtDa/nvr5agkuRMSMwGyLDDb7fk/XYjXD1W4GgwADygnyvxfU+/szoruHQWIRK+ejyqoS2xAJXJv9N8o2hsHkmBRwgOg2VybH6aURRAHQx8WIABXoJVIBBKFQAAGoYQjaus9xSAGHcAuIWO4VNLRrpc+bWKwGxTObBjuBYV4GDNdDoqdcABpWj4ALQQU45iFxjlWKgcXB6nxkfNX8UxN1V46hEFnoeZqnxDrkPDBUVKX9woj0QAJOueLhiB1Jr/tiYZOJPlMoYkWOummn2G7IJI8D9bH4GN6r51y0glHHHbQgQRiRQINZww8cbLLAwB3AEIBbxAHgZztoMNOa5oi9yqj3VnhCbC74eue4p2hThcUJiaYo9DYzThTIKvCSlifOJPi9g3nrl5VtgukYqrt4qnLkHBFAyy7wXzAApxvAuTGitbND+LMefoKwFLOXIZtKmvbfw/Wdv8luLKtMkZ3e5euZ6+UKAdX4aZbGGesMHdCwppgWwRYQplyMJxNFa4ZeTxz70W/7aFNyorcOoUCCJQeZ1pDGiNzzH58N8CSTxwpU5ohFOqMwopQOXsY6ThzH47oY/Vbt3L7t1648kxY282EcZbO1TtPXnhMLG7LEU7flvOXn94sE0yBnLYE5cQwZMwM10F1+cRZbpdhubWf5TceBXes23PiCFxNy+L3VyUsx1WirrEHI/32vQ6tt7C/8TFjDRnp2pyNBuuKnI5270ivyvCrJBfnK8tWZIR+ShjprArlO2xsLU1aTqSX9DpwHjeDv4gype/nmqyFTRYLrclkK+Ho3DV48efXJkXOaq0QMMuZgopRtpqUGRZMmySBWukHOYiN0WhBmE0WWylHoy7mmAhalY47m82sWLwVDrlXuG3adCL4OGrJ4vboaL5iNjisoGXdn1qttqdUrcVNj7xjENZpf8/M0zFqNh01h6tvUPrJDroDUpS2n2O20RoRC63p4m2b9h/bZEFojVkaigz6i13FioM0AKBW6+yNyJroqetcPj/PfONHj4jQzruyvrXYVq4cYt7/4vrck8H1xv94atZMH6DernX4O1hrdQQarMV+/OWp2s0gSwUXapeP15cJELNHKE1/c+Kndyd85kNihLxXi1tSJbZWkU2+5HxjCdOCCfgYxFmi199BvaNFwFqixdWu3ZQltzZ3Ydutt9THlXxkfOsvTIuL3v0Xpnvyx2g+lYpW/GwgSi+m0vCJH1/5dPBfZKPHa42pa/M6lQ3tttjANdNArHQDbDNFb0J80kWNcytKd3ZvLm8jiyX176rMYCEudReMFfoVKkbxtf4ojc3h89pjGtq9DqPqUPyFpWjovVd8YcKj9Juz0t4BeOPW+Bzg7VjHVpBg10uZfAdwQQIgQBf/PwM5CI8kKTtutiXkIHSgmmJIaghAUIcXEh5NYECAO7k5GwraEY1u9oMZJAAA) format('woff2');font-display:swap}
+.m,.mb{font-family:PlexMono,ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}.mb{font-weight:600}
+.s,.sb,.b{font-family:PlexSans,'Segoe UI',system-ui,Helvetica,Arial,sans-serif}.sb{font-weight:600}.b{font-weight:700}
+@keyframes pulse{0%{opacity:.6;transform:scale(1)}80%,100%{opacity:0;transform:scale(2.8)}}
+@keyframes show{to{opacity:1}}
+@keyframes twinkle{50%{opacity:.25}}
+@keyframes d1{50%{transform:translate(16px,10px)}}
+@keyframes d2{50%{transform:translate(-14px,12px)}}
+@keyframes flow{to{stroke-dashoffset:-20}}
+@keyframes grow{from{transform:scaleX(0)}}
+@keyframes blink{50%{opacity:0}}
+.pulse{animation:pulse 2.4s ease-out infinite;transform-box:fill-box;transform-origin:center}
+.show{opacity:0;animation:show .5s ease-out forwards}.tw{animation:twinkle 4s ease-in-out infinite}
+.d1{animation:d1 17s ease-in-out infinite}.d2{animation:d2 21s ease-in-out infinite}
+.flow{stroke-dasharray:5 5;animation:flow 1s linear infinite}
+.grow{transform-box:fill-box;transform-origin:left;animation:grow 1.4s cubic-bezier(.16,1,.3,1) both}
+.blink{animation:blink 1s steps(1) infinite}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}.show,.keep{opacity:1!important}.alt{opacity:0!important}}</style><rect x="0.5" y="0.5" width="142" height="37" rx="9" fill="#15180f" stroke="#33392a" /><text x="71.5" y="23.5" class="m" font-size="12.5" fill="#eef0e4" text-anchor="middle" >all 56 projects</text></svg>

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="105" height="38" viewBox="0 0 105 38" role="img" aria-label="linkedin ↗"><title>linkedin ↗</title><style>@font-face{font-family:PlexMono;font-weight:400;src:url(data:font/woff2;base64,d09GMgABAAAAAAMMAA4AAAAABRAAAAK8AAIBRwAAAAAAAAAAAAAAAAAAAAAAAAAAGhYbIBwwBmAAXBEQCoQkgz8BNgIkAxQLFAAEIAUGByAbpAMgngNu03w5Ho4rSevxEblJfFeIUfBAdp9vZvdr54x/F0AHYE9SmbiDKwilWqgF25TJh4fYbz5UOh66iSdC5sgc7f9UMCuFrJlbX1pfGnm2gwwPCjhIiy3QMJI6+0lnuePffp4H8lsAcmmqGSbSPAmfeo9aAYWhBrXNQUQFB+nJo6lZCMANAJAIJDYEAjAIIwKRkpZjYkcHcAEAIAGrWYt2z69pYrCbiO6G4V4icKKty3JxCAvIPdJyIFtuJmqJEVvsDqksDovUkBogACcAQGYy1ykScEYdFjdXSlbrQvgCAkDq8iHgRAMkSOmHhgAlOhmAB3YkVpy00EE3va7DAFfUzF0v/r/E49g/gGDmCTTsGHhhc4EJAAcAPoABnAXeAgA6AADSWQhvnwh3D8Mo2LPJeKMV3mLxUWJHaUo3Svfee3RNiIXDw7vGnifMvxqQ9C5gTie+1gA35s9PXirxs65y/U2l8OLxCdzFwuXpqy7hohALW7V3DfOrdqUZwl0q3OqUVGVlyqwwKk2MMmVZkQ6tVqjjx0f31N4XUkNbeBvC7f5l5JAhygLM5ri2jHjtfEvfUNdT17l/fr5hqF59c8GX+nKn5V9QyEPP7vxnkWOmlZ8nsFltL18SlxbVGBsX3RSbVrpky2Zzya6kyKptS2eDoit2n13szl6341x1JhV+dM13t0fblqvo9IxUsmeLHps54HGEoW54OA9TjOeH9H3af+oP+cC8dLLx7f03MH2h6xc8KiA/dbv6dop+JgH9TqO8wNQHB1e4nI2G1trsgtj02JSYoM++TnArYQkpk5YEZ3x6fr6rVkuPlwmWyZQlACAAKdLVcUlMnWfMX7VO+wHwzZB/DfB9UjtHmOtPGpV/AAcSAAG6+D/IcsIIkXE/BcsBnEAMyXTSQQGNhCEAB6seyo63olFyNTGA) format('woff2');font-display:swap}
+.m,.mb{font-family:PlexMono,ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}.mb{font-weight:600}
+.s,.sb,.b{font-family:PlexSans,'Segoe UI',system-ui,Helvetica,Arial,sans-serif}.sb{font-weight:600}.b{font-weight:700}
+@keyframes pulse{0%{opacity:.6;transform:scale(1)}80%,100%{opacity:0;transform:scale(2.8)}}
+@keyframes show{to{opacity:1}}
+@keyframes twinkle{50%{opacity:.25}}
+@keyframes d1{50%{transform:translate(16px,10px)}}
+@keyframes d2{50%{transform:translate(-14px,12px)}}
+@keyframes flow{to{stroke-dashoffset:-20}}
+@keyframes grow{from{transform:scaleX(0)}}
+@keyframes blink{50%{opacity:0}}
+.pulse{animation:pulse 2.4s ease-out infinite;transform-box:fill-box;transform-origin:center}
+.show{opacity:0;animation:show .5s ease-out forwards}.tw{animation:twinkle 4s ease-in-out infinite}
+.d1{animation:d1 17s ease-in-out infinite}.d2{animation:d2 21s ease-in-out infinite}
+.flow{stroke-dasharray:5 5;animation:flow 1s linear infinite}
+.grow{transform-box:fill-box;transform-origin:left;animation:grow 1.4s cubic-bezier(.16,1,.3,1) both}
+.blink{animation:blink 1s steps(1) infinite}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}.show,.keep{opacity:1!important}.alt{opacity:0!important}}</style><rect x="0.5" y="0.5" width="104" height="37" rx="9" fill="#15180f" stroke="#33392a" /><text x="52.5" y="23.5" class="m" font-size="12.5" fill="#eef0e4" text-anchor="middle" >linkedin ↗</text></svg>
